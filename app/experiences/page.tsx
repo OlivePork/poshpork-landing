@@ -6,10 +6,6 @@ import Image from "next/image";
    Change these and the whole page follows.
    Keep them matching the poster. */
 
-const DURATION_TITLE = "Ninety minutes";
-const DURATION_TEXT = "Fridays and Sundays at half past ten in the morning.";
-const SEATS_TITLE = "Twelve seats";
-const SEATS_TEXT = "Three tables of four. It does not work with more.";
 const PRICE = "\u20AC15";   // 15 euro per adult
 const VENUE_NAME = "El Gran Pati";
 const VENUE_STREET = "10 Carrer de Santany\u00ED"; // Santanyi with an accent
@@ -91,38 +87,21 @@ export default function ExperiencesPage() {
         </div>
       </header>
 
-      {/* WHAT IT IS */}
-      <section style={section}>
+      {/* BOOK */}
+      <section id="book" style={{ ...section, background: "#141414" }}>
         <div style={wrap}>
-          <h2 style={h2}>What actually happens</h2>
+          <p style={eyebrow}>Book a place</p>
+          <h2 style={h2}>Pick a morning</h2>
 
           <p style={{ ...para, maxWidth: "58ch" }}>
-            You sit at a table of four, with people you may not know. An animated
-            film plays &mdash; a murder trial in which the suspects are foods, and
-            the witnesses contradict each other.
+            <strong style={{ color: "#d4af37" }}>
+              {PRICE} an adult. Children go free.
+            </strong>{" "}
+            Book in advance: a maximum of twelve people per morning.
           </p>
 
-          <p style={{ ...para, maxWidth: "58ch" }}>
-            Every few minutes it stops and asks your table a question. Not a quiz.
-            There is usually no right answer. The four of you have to agree on one,
-            which means somebody has to be talked round.
-          </p>
-
-          <p style={{ ...para, maxWidth: "58ch" }}>
-            At the end everybody votes on each of the four suspects, and the tables
-            are ranked. Most people are still arguing about it on the way out.
-          </p>
-
-          <div style={{
-            display: "grid",
-            gap: "26px",
-            gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))",
-            marginTop: "44px",
-          }}>
-            <Point t={DURATION_TITLE} d={DURATION_TEXT} />
-            <Point t={SEATS_TITLE} d={SEATS_TEXT} />
-            <Point t="All ages" d="A ten-year-old follows the story. The argument lands harder with everyone else." />
-            <Point t="Your phone" d="No app, no sign-up. A code on the screen and you are in." />
+          <div style={{ maxWidth: "520px", marginTop: "34px" }}>
+            <SessionPicker />
           </div>
         </div>
       </section>
@@ -170,25 +149,6 @@ export default function ExperiencesPage() {
               <a href={SUSPECT_URL} style={goldButton}>Who do you suspect?</a>
               <a href={GAMES_URL} style={outlineButton}>All twelve games</a>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* BOOK */}
-      <section id="book" style={{ ...section, background: "#141414" }}>
-        <div style={wrap}>
-          <p style={eyebrow}>Book a place</p>
-          <h2 style={h2}>Pick a morning</h2>
-
-          <p style={{ ...para, maxWidth: "58ch" }}>
-            <strong style={{ color: "#d4af37" }}>
-              {PRICE} an adult. Children go free.
-            </strong>{" "}
-            Book in advance: a maximum of twelve people per morning.
-          </p>
-
-          <div style={{ maxWidth: "520px", marginTop: "34px" }}>
-            <SessionPicker />
           </div>
         </div>
       </section>
@@ -304,23 +264,6 @@ export default function ExperiencesPage() {
       </section>
 
     </main>
-  );
-}
-
-/* ---------- components ---------- */
-
-function Point({ t, d }: { t: string; d: string }) {
-  return (
-    <div style={{ borderTop: "1px solid rgba(212,175,55,.3)", paddingTop: "18px" }}>
-      <h3 style={{
-        fontFamily: "Cinzel, serif",
-        fontSize: "17px",
-        color: "#d4af37",
-        margin: "0 0 10px",
-        lineHeight: 1.3,
-      }}>{t}</h3>
-      <p style={{ fontSize: "15px", lineHeight: 1.6, color: "#a8a29a", margin: 0 }}>{d}</p>
-    </div>
   );
 }
 
