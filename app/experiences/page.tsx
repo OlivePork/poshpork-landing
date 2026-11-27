@@ -7,11 +7,10 @@ import Image from "next/image";
    Keep them matching the poster. */
 
 const DURATION_TITLE = "Ninety minutes";
-const DURATION_TEXT = "Ten in the morning, or half past twelve at weekends.";
+const DURATION_TEXT = "Fridays and Sundays at half past ten in the morning.";
 const SEATS_TITLE = "Twelve seats";
 const SEATS_TEXT = "Three tables of four. It does not work with more.";
-const INTRO_PRICE = "\u20AC5";   // 5 euro introductory price
-const FULL_PRICE = "\u20AC15";   // 15 euro normal price
+const PRICE = "\u20AC15";   // 15 euro per adult
 const VENUE_NAME = "El Gran Pati";
 const VENUE_STREET = "10 Carrer de Santany\u00ED"; // Santanyi with an accent
 const VENUE_TOWN = "Campos, Mallorca";
@@ -23,9 +22,9 @@ const GAMES_URL = "/games.html";
 const SUSPECT_URL = "/games.html#suspect";
 
 export const metadata = {
-  title: "The Posh Pork Murder Mystery Experience | Campos, Mallorca",
+  title: "The Food Philosophy Game | Campos, Mallorca",
   description:
-    `Ninety minutes of food, argument and a verdict. Four foods stand trial and your table is the jury. ${VENUE_NAME}, Campos, Mallorca. ${INTRO_PRICE} an adult at the introductory price (normally ${FULL_PRICE}), under 16s free.`,
+    `A food tertulia: coffee, a quiz and big ideas about what we eat. ${VENUE_NAME}, Campos, Mallorca. ${PRICE} an adult, children free.`,
 };
 
 export default function ExperiencesPage() {
@@ -35,7 +34,7 @@ export default function ExperiencesPage() {
       {/* HEADER */}
       <header style={{
         background: "#1a1a1a",
-        padding: "clamp(56px,8vw,104px) 20px",
+        padding: "clamp(20px,3vw,36px) 20px clamp(28px,4vw,44px)",
         borderBottom: "1px solid rgba(212,175,55,.25)",
       }}>
         <div style={{
@@ -46,37 +45,38 @@ export default function ExperiencesPage() {
           alignItems: "center",
         }}>
           <div>
-            <p style={eyebrow}>In person &middot; Campos, Mallorca</p>
+            <p style={{ ...eyebrow, margin: "0 0 10px" }}>In person &middot; Campos, Mallorca</p>
             <h1 style={{
               fontFamily: "Cinzel, serif",
-              fontSize: "clamp(30px,4.6vw,46px)",
+              fontSize: "clamp(28px,4.2vw,42px)",
               color: "#d4af37",
-              lineHeight: 1.15,
-              margin: "0 0 22px",
+              lineHeight: 1.12,
+              margin: "0 0 14px",
             }}>
-              The Posh Pork Murder Mystery Experience
+              The Food Philosophy Game
             </h1>
             <p style={{ fontSize: "19px", lineHeight: 1.6, opacity: .85, maxWidth: "54ch", margin: "0 0 14px" }}>
-              Poor diet now kills more people than smoking. The question is:
-              which food is it?
+              A food tertulia: the Spanish habit of meeting over coffee to talk
+              big ideas. Your shopping trolley is your food philosophy.
             </p>
             <p style={{ fontSize: "17px", lineHeight: 1.6, opacity: .75, maxWidth: "54ch", margin: 0 }}>
-              Four suspects. One verdict. Yours. Watch the film, talk each question
-              through at your table, and decide which of the four is guilty.
+              Twenty quiz questions, each worth a year of life. Will your food
+              philosophy get you to 100? Hosted by Colin, former farmer and maker
+              of the documentary <i>Which Food Is Killing You?</i>
             </p>
           </div>
 
           <a
-            href="/posters/murder-mystery-poster.jpg"
+            href="/posters/food-philosophy-game.jpg"
             target="_blank"
             rel="noopener noreferrer"
-            style={{ display: "block", maxWidth: "380px", width: "100%", justifySelf: "center" }}
+            style={{ display: "block", width: "min(100%, 380px, calc((100svh - 150px) * 0.5625))", justifySelf: "center" }}
           >
             <Image
-              src="/posters/murder-mystery-poster.jpg"
-              alt="Poster for The Posh Pork Murder Mystery Experience: four food suspects, meat, carbohydrates, vegetable oils and food additives, with times, price and the venue in Campos."
-              width={1100}
-              height={1971}
+              src="/posters/food-philosophy-game.jpg"
+              alt="Poster for The Food Philosophy Game: a food tertulia hosted by Colin, Fridays and Sundays at 10:30 am, max 12 people, 15 euro per adult, children free, at El Gran Pati, Campos."
+              width={1080}
+              height={1920}
               priority
               sizes="(max-width: 700px) 90vw, 380px"
               style={{
@@ -182,11 +182,9 @@ export default function ExperiencesPage() {
 
           <p style={{ ...para, maxWidth: "58ch" }}>
             <strong style={{ color: "#d4af37" }}>
-              {INTRO_PRICE} an adult. Under 16s free.
+              {PRICE} an adult. Children go free.
             </strong>{" "}
-            That is an introductory price while we are starting out; the normal
-            price is {FULL_PRICE} an adult. You keep the film afterwards, to watch
-            again at home with whoever you like.
+            Book in advance: a maximum of twelve people per morning.
           </p>
 
           <div style={{ maxWidth: "520px", marginTop: "34px" }}>
