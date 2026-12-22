@@ -81,8 +81,8 @@ const film = {
     thumbnailUrl: [`${SITE}/og-image.jpg`],
     uploadDate: RELEASED,
     duration: "PT1M",
-    embedUrl: "https://player.vimeo.com/video/1218849286",
-    contentUrl: "https://vimeo.com/1218849286",
+    embedUrl: "https://www.youtube.com/embed/ZRaE1JGRusM",
+    contentUrl: "https://www.youtube.com/watch?v=ZRaE1JGRusM",
   },
 };
 
