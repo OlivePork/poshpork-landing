@@ -2,13 +2,16 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import InteractivePlayer from "@/components/InteractivePlayer";
 import SupportList from "@/components/SupportList";
+import { bunnyEmbedUrl } from "@/lib/bunny";
 
-/* The film in three parts. Each part is its own Vimeo video, and each
-   question in the database points at the part it belongs to (video_id). */
+/* The film in three parts. Each part is its own Bunny Stream video, and
+   each question in the database points at the part it belongs to
+   (video_id). `vimeo` is the old Vimeo ID, kept so the questions still
+   load while the database is switched over. */
 const PARTS = [
-  { n: 1, id: "1241208884", title: "What food is" },
-  { n: 2, id: "1241208885", title: "How we got here" },
-  { n: 3, id: "1241208887", title: "The trial" },
+  { n: 1, id: "b67be646-b18c-48a4-a6de-46a9710c63cf", vimeo: "1241208884", title: "What food is" },
+  { n: 2, id: "cf3167b3-cebf-48bd-9ec8-31bc05ff5488", vimeo: "1241208885", title: "How we got here" },
+  { n: 3, id: "abec9c85-8c56-452a-919b-068c58e4dffc", vimeo: "1241208887", title: "The trial" },
 ] as const;
 
 export const dynamic = "force-dynamic";
@@ -45,7 +48,7 @@ export default async function WatchPage({
   const { data: questions } = await supabase
     .from("questions")
     .select("id, order_number, timestamp_seconds, question_text, options, hold_seconds, verdict_group")
-    .eq("video_id", part.id)
+    .in("video_id", [part.id, part.vimeo])
     .eq("active", true)
     .order("timestamp_seconds", { ascending: true });
 
@@ -93,7 +96,12 @@ export default async function WatchPage({
       </nav>
 
       {/* key forces a fresh player when the part changes */}
-      <InteractivePlayer key={part.id} videoId={part.id} questions={questions ?? []} />
+      <InteractivePlayer
+        key={part.id}
+        videoId={part.id}
+        embedUrl={bunnyEmbedUrl(part.id)}
+        questions={questions ?? []}
+      />
 
       {/* On to the next part */}
       {next && (

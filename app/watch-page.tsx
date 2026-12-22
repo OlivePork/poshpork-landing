@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import InteractivePlayer from "@/components/InteractivePlayer";
 import SupportList from "@/components/SupportList";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import { bunnyEmbedUrl } from "@/lib/bunny";
 
 export const dynamic = "force-dynamic";
 
@@ -110,6 +111,7 @@ export default async function WatchPage({
 
       <InteractivePlayer
         videoId={film.vimeo_id}
+        embedUrl={bunnyEmbedUrl(film.vimeo_id)}
         questions={questions}
         lang={film.lang}
       />

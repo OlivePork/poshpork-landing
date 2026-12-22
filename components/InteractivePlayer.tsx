@@ -1,7 +1,39 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Player from "@vimeo/player";
+
+/**
+ * Bunny Stream's player speaks Player.js: a small script that talks to the
+ * player inside the iframe. Loaded once, on demand.
+ */
+type BunnyPlayer = {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  on(event: string, cb: (data?: any) => void): void;
+  off?(event: string): void;
+  play(): void;
+  pause(): void;
+};
+
+const PLAYERJS_SRC = "https://assets.mediadelivery.net/playerjs/playerjs-latest.min.js";
+let playerjsLoading: Promise<void> | null = null;
+
+function loadPlayerJs(): Promise<void> {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  if ((window as any).playerjs) return Promise.resolve();
+  if (playerjsLoading) return playerjsLoading;
+  playerjsLoading = new Promise<void>((resolve, reject) => {
+    const el = document.createElement("script");
+    el.src = PLAYERJS_SRC;
+    el.async = true;
+    el.onload = () => resolve();
+    el.onerror = () => {
+      playerjsLoading = null;
+      reject(new Error("Player.js failed to load"));
+    };
+    document.head.appendChild(el);
+  });
+  return playerjsLoading;
+}
 import { useRoomHost, RoomSetup, RoomBanner, RoomStandings, ROOM_CSS } from "@/components/RoomHost";
 
 export type Question = {
@@ -52,16 +84,26 @@ const FIRE_WINDOW = 4;
 
 export default function InteractivePlayer({
   videoId,
+  embedUrl,
   questions,
   lang = "en",
 }: {
   videoId: string;
+  /** Signed Bunny embed link, made on the server. */
+  embedUrl: string;
   questions: Question[];
   lang?: string;
 }) {
-  const mountRef = useRef<HTMLDivElement>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
-  const playerRef = useRef<Player | null>(null);
+  const playerRef = useRef<BunnyPlayer | null>(null);
+
+  const playVideo = useCallback(() => {
+    try { playerRef.current?.play(); } catch { /* not ready yet */ }
+  }, []);
+  const pauseVideo = useCallback(() => {
+    try { playerRef.current?.pause(); } catch { /* not ready yet */ }
+  }, []);
   const firedRef = useRef<Set<string>>(new Set());
   const askedAtRef = useRef<number>(0);
   const tickRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -208,9 +250,9 @@ export default function InteractivePlayer({
       setPicks({});
       setHeld(false);
       setSent(false);
-      playerRef.current?.play().catch(() => {});
+      playVideo();
     },
-    [stopTick, submit],
+    [stopTick, submit, playVideo],
   );
 
   const pick = useCallback((questionId: string, option: string) => {
@@ -247,7 +289,7 @@ export default function InteractivePlayer({
       setPicks({});
       setHeld(false);
       setSent(false);
-      playerRef.current?.pause().catch(() => {});
+      pauseVideo();
 
       // Push it to the phones, if a room is running.
       const inRoom = !!roomRef.current.code;
@@ -275,7 +317,7 @@ export default function InteractivePlayer({
         });
       }, 100);
     },
-    [stopTick, closeScreen],
+    [stopTick, closeScreen, pauseVideo],
   );
 
   /**
@@ -315,35 +357,18 @@ export default function InteractivePlayer({
   }, [videoId]);
 
   useEffect(() => {
-    if (!mountRef.current || playerRef.current) return;
+    const iframe = iframeRef.current;
+    if (!iframe) return;
 
-    const player = new Player(mountRef.current, {
-      id: Number(videoId),
-      responsive: true,
-      dnt: true,
-      title: false,
-      byline: false,
-      portrait: false,
-    });
-    playerRef.current = player;
+    let cancelled = false;
 
-    // Vimeo's own fullscreen button puts the *iframe* fullscreen, and the
-    // question overlays live outside it — so they simply never appear.
-    //
-    // A browser will not let an iframe go fullscreen without the
-    // allowfullscreen attribute, so we take it away. Vimeo's button then
-    // does nothing and people use ours, which fullscreens the frame and
-    // brings the overlays with it.
-    player.ready().then(() => {
-      const iframe = mountRef.current?.querySelector("iframe");
-      if (iframe) {
-        iframe.removeAttribute("allowfullscreen");
-        iframe.removeAttribute("allow");
-        iframe.setAttribute("allow", "autoplay; picture-in-picture");
-      }
-    }).catch(() => {});
+    // Bunny's own fullscreen button would put only the iframe fullscreen,
+    // and the question overlays live outside it. The iframe is rendered
+    // without allowfullscreen, so that button does nothing and people use
+    // ours, which fullscreens the frame and brings the overlays with it.
 
-    player.on("timeupdate", ({ seconds }: { seconds: number }) => {
+    const onTime = (data?: { seconds?: number }) => {
+      const seconds = Number(data?.seconds ?? 0);
       if (modeRef.current === "off" || screenRef.current) return;
       for (const q of questionsRef.current) {
         if (firedRef.current.has(q.id)) continue;
@@ -364,9 +389,9 @@ export default function InteractivePlayer({
           firedRef.current.add(q.id);
         }
       }
-    });
+    };
 
-    player.on("ended", () => {
+    const onEnded = () => {
       const unvoted = questionsRef.current.filter(
         (q) => q.verdict_group && !firedRef.current.has(q.id),
       );
@@ -383,14 +408,34 @@ export default function InteractivePlayer({
         body: JSON.stringify({ session_id: sid }),
         keepalive: true,
       }).catch(() => {});
-    });
+    };
+
+    loadPlayerJs()
+      .then(() => {
+        if (cancelled) return;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const player: BunnyPlayer = new (window as any).playerjs.Player(iframe);
+        player.on("ready", () => {
+          if (cancelled) return;
+          playerRef.current = player;
+          player.on("timeupdate", onTime);
+          player.on("ended", onEnded);
+        });
+      })
+      .catch(() => {
+        /* the film still plays; questions just won't appear */
+      });
 
     return () => {
+      cancelled = true;
       if (tickRef.current) clearInterval(tickRef.current);
-      player.destroy().catch(() => {});
+      try {
+        playerRef.current?.off?.("timeupdate");
+        playerRef.current?.off?.("ended");
+      } catch { /* gone already */ }
       playerRef.current = null;
     };
-  }, [videoId]);
+  }, [videoId, embedUrl]);
 
   /* ------------------------------------------------------------------ */
   /* Fullscreen                                                          */
@@ -398,7 +443,7 @@ export default function InteractivePlayer({
   /* We put the *frame* fullscreen, not the iframe, so the question       */
   /* overlays come with it. This has to happen inside a real click —      */
   /* browsers reject a fullscreen request that isn't tied to a user       */
-  /* gesture, which is why intercepting Vimeo's own button failed.        */
+  /* gesture, which is why intercepting the player's own button failed.        */
   /* ------------------------------------------------------------------ */
 
   const toggleFullscreen = useCallback(() => {
@@ -505,7 +550,7 @@ export default function InteractivePlayer({
       sessionIdRef.current = null;
     }
 
-    playerRef.current?.play().catch(() => {});
+    playVideo();
   };
 
   const isVerdict = !!screen && screen.length > 1;
@@ -521,9 +566,17 @@ export default function InteractivePlayer({
       <style>{CSS}</style>
 
       <div className="pp-frame" ref={frameRef}>
-        <div ref={mountRef} />
+        <div className="pp-video">
+          <iframe
+            ref={iframeRef}
+            src={embedUrl}
+            title="Which Food Is Killing You?"
+            loading="eager"
+            allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture"
+          />
+        </div>
 
-        {/* On the player, where people look for it. Sits clear of Vimeo's
+        {/* On the player, where people look for it. Sits clear of Bunny's
             own controls, which run along the bottom. */}
         {!showSetup && !screen && !showStandings && (
           <button
@@ -894,7 +947,7 @@ export default function InteractivePlayer({
                 standings={room.standings}
                 onDone={() => {
                   setShowStandings(false);
-                  playerRef.current?.play().catch(() => {});
+                  playVideo();
                 }}
               />
             </div>
@@ -977,6 +1030,8 @@ function Verdict({ row, mine }: { row: VerdictRow; mine?: string }) {
 }
 
 const CSS = ROOM_CSS + `
+.pp-video { position: relative; width: 100%; aspect-ratio: 16 / 9; }
+.pp-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
 .pp-frame { position: relative; border: 1px solid #d4af37; border-radius: 10px; overflow: hidden; background: #000; }
 .pp-fs-corner { position: absolute; top: 12px; right: 12px; z-index: 15;
   width: 38px; height: 38px; display: grid; place-items: center;
@@ -1078,9 +1133,10 @@ const CSS = ROOM_CSS + `
 /* Fullscreen: the frame goes fullscreen, not the iframe, so the overlays
    stay on top of the film. */
 .pp-frame:fullscreen { border: none; border-radius: 0; background: #000; display: grid; place-items: center; }
-.pp-frame:fullscreen > div:first-child { width: 100%; max-height: 100vh; }
+.pp-frame:fullscreen > .pp-video { width: min(100vw, 177.78vh); max-height: 100vh; }
 .pp-frame:fullscreen .pp-veil { position: fixed; inset: 0; z-index: 2147483647; }
 .pp-frame:fullscreen .pp-fs-corner { top: 20px; right: 20px; }
 .pp-frame:-webkit-full-screen { border: none; border-radius: 0; background: #000; display: grid; place-items: center; }
+.pp-frame:-webkit-full-screen > .pp-video { width: min(100vw, 177.78vh); max-height: 100vh; }
 .pp-frame:-webkit-full-screen .pp-veil { position: fixed; inset: 0; z-index: 2147483647; }
 `;
