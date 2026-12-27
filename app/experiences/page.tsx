@@ -6,11 +6,16 @@ import Image from "next/image";
    Change these and the whole page follows.
    Keep them matching the poster. */
 
-const PRICE = "\u20AC20";   // 20 euro per adult, coffee included. Must match the price on the dates in Supabase.
+const PRICE = "\u20AC15";        // introductory price, coffee included. Must match the price on the dates in Supabase.
+const FULL_PRICE = "\u20AC20";   // the price once the introductory offer ends
+const DAYS = "Wednesday, Saturday and Sunday";
+const TIMES = "10:00 to 11:30";
+const PALMA_NEWS = "The Palma caf\u00E9 will be confirmed by Sunday 3 January.";
 
 type Venue = {
   town: string;
   name: string | null;   // null until the caf\u00E9 is confirmed
+  news?: string;         // shown instead of an address while name is null
   street?: string;
   mapAddress?: string;   // what Google Maps searches for. Spanish order: street, number, postcode, town.
   photos?: { src: string; alt: string; caption: string; w: number; h: number }[];
@@ -34,11 +39,12 @@ const VENUES: Venue[] = [
     ],
   },
   // When the Palma caf\u00E9 is confirmed, fill in name, street and mapAddress here.
-  { town: "Palma", name: null },
+  { town: "Palma", name: null, news: PALMA_NEWS },
 ];
 const mapsUrl = (address: string) => "https://maps.google.com/?q=" + encodeURIComponent(address);
 // The food games: a static page in /public
 const GAMES_URL = "/games.html";
+const QUIZ_URL = "/food-philosophy-quiz.html";
 const SUSPECT_URL = "/games.html#suspect";
 
 // The posters in the header, in order. Files live in /public/posters.
@@ -53,7 +59,7 @@ const POSTERS = [
 export const metadata = {
   title: "The Food Philosophy Caf\u00E9 | Campos and Palma, Mallorca",
   description:
-    `Is processed food controlling your willpower? A 90-minute food tertulia over coffee, in Campos and Palma, Mallorca. ${PRICE} an adult, coffee included. Children go free.`,
+    `Is processed food controlling your willpower? A 90-minute food tertulia over coffee, in Campos and Palma, Mallorca. Introductory price ${PRICE} an adult, coffee included. Children under 16 go free.`,
 };
 
 export default function ExperiencesPage() {
@@ -87,11 +93,14 @@ export default function ExperiencesPage() {
               big ideas. Your shopping trolley is your food philosophy.
             </p>
             <p style={{ fontSize: "17px", lineHeight: 1.6, opacity: .75, maxWidth: "54ch", margin: 0 }}>
-              Is processed food controlling your willpower? Spend 90 minutes
-              around the table finding out how it tempts you, and the simple
-              clues to take back control. Hosted by Colin, former farmer and
-              maker of the documentary <i>Which Food Is Killing You?</i>
+              {DAYS}, {TIMES}, in Campos or Palma. Introductory offer:{" "}
+              <strong style={{ color: "#d4af37" }}>{PRICE} a person</strong>, coffee
+              included. The full price is {FULL_PRICE}.
             </p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", marginTop: "22px" }}>
+              <a href="#book" style={goldButton}>Choose Campos or Palma</a>
+              <a href={QUIZ_URL} style={outlineButton}>Try the Food Philosophy Quiz</a>
+            </div>
           </div>
 
           {/* The three posters: side by side on a computer, swipe across on a phone. Tap to enlarge. */}
@@ -114,35 +123,116 @@ export default function ExperiencesPage() {
         </div>
       </header>
 
-      {/* BOOK */}
-      <section id="book" style={{ ...section, background: "#141414" }}>
+      {/* WHAT IT'S LIKE */}
+      <section style={section}>
         <div style={wrap}>
-          <p style={eyebrow}>Book a place</p>
-          <h2 style={h2}>Pick a place and a date</h2>
-
-          <p style={{ ...para, maxWidth: "58ch" }}>
-            <strong style={{ color: "#d4af37" }}>
-              {PRICE} an adult, coffee included. Children under 16 go free.
-            </strong>{" "}
-            Some dates are in Campos and some are in Palma. Book in advance: a
-            maximum of twelve people each time.
+          <p style={eyebrow}>What happens on the morning</p>
+          <h2 style={h2}>Is processed food controlling your willpower?</h2>
+          <p style={{ ...para, fontSize: "18px", maxWidth: "60ch" }}>
+            This is a conversation about how processed food can affect your mood today,
+            and your health in the medium and long term.
+          </p>
+          <p style={{ ...para, fontSize: "18px", maxWidth: "60ch" }}>
+            We look at evidence-based clues about how it works, how to spot the tricks,
+            and how to regain your nutritional wisdom: your body&rsquo;s own sense of what
+            it needs. The hope is that it helps you avoid disease later on.
           </p>
 
-          <div style={{ border: "1px solid rgba(212,175,55,.45)", borderRadius: "8px", padding: "18px 20px", maxWidth: "520px", background: "rgba(212,175,55,.07)" }}>
-            <p style={{ ...para, margin: "0 0 6px", fontSize: "17px" }}>
-              <strong style={{ color: "#d4af37" }}>
-                This will change how you look at food for the rest of your life, or your money back.
-              </strong>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: "16px", marginTop: "30px" }}>
+            {[
+              ["Small groups", "Twelve people at most. You talk it through in small groups over coffee, then share it with the room."],
+              ["Quiz-style questions", "Questions to debate and settle together. You don\u2019t need to know anything about nutrition."],
+              ["Digital clues", "Short clues on screen guide the conversation and show you the evidence."],
+            ].map(([t, d]) => (
+              <div key={t} style={{ background: "#1a1a1a", borderRadius: "8px", padding: "22px 20px" }}>
+                <h3 style={{ ...h3, fontSize: "18px" }}>{t}</h3>
+                <p style={{ ...para, margin: 0 }}>{d}</p>
+              </div>
+            ))}
+          </div>
+
+          <p style={{ ...para, maxWidth: "60ch", margin: "26px 0 0" }}>
+            Afterwards you get your own copy of the film{" "}
+            <i>Which Food Is Killing You?</i> to watch at home.
+          </p>
+        </div>
+      </section>
+
+      {/* YOUR HOST */}
+      <section style={{ ...section, background: "#141414" }}>
+        <div style={{
+          ...wrap,
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(270px, 1fr))",
+          gap: "clamp(28px,4vw,48px)",
+          alignItems: "center",
+        }}>
+          <Image
+            src="/press/colin-marry-table.jpg"
+            alt="Colin Marry at his kitchen table with his laptop"
+            width={900}
+            height={900}
+            sizes="(max-width: 700px) 92vw, 426px"
+            style={{ width: "100%", height: "auto", display: "block", borderRadius: "8px" }}
+          />
+          <div>
+            <p style={eyebrow}>Your host</p>
+            <h2 style={h2}>Colin Marry</h2>
+            <p style={para}>
+              Colin took over his family&rsquo;s farm in Ireland in 2008, after his father
+              died. He has spent almost two decades since then studying food, farming and
+              health, and has a Master&rsquo;s in Agricultural Economics from the
+              University of London.
             </p>
-            <p style={{ ...para, margin: 0, opacity: .85 }}>
-              If it doesn&rsquo;t, tell Colin before you leave or{" "}
-              <a href="mailto:colin@poshpork.com" style={link}>email him</a> within
-              7 days, and you get your full payment back.
+            <p style={para}>
+              In 2018 he launched Olive Pork, from pigs fed on olives and flaxseed. It sold
+              in Ireland, England, Italy, Vietnam, Singapore and Hong Kong.
+            </p>
+            <p style={para}>
+              He went on to make the animated documentary <i>Which Food Is Killing You?</i>{" "}
+              and to build Help the Hangry, free food lessons for schools. He is a
+              storyteller, not a doctor.
+            </p>
+            <p style={{ ...para, margin: 0 }}>
+              <a href="https://colinmarry.com" target="_blank" rel="noopener noreferrer" style={link}>
+                More about Colin
+              </a>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* BOOK */}
+      <section id="book" style={section}>
+        <div style={wrap}>
+          <h2 style={h2}>Come along and have a chat</h2>
+          <p style={{ ...para, fontSize: "19px", maxWidth: "54ch" }}>
+            I&rsquo;m confident you will never see food the same way again. And if you
+            don&rsquo;t feel that&rsquo;s true, you get your money back.
+          </p>
+          <p style={{ ...para, maxWidth: "58ch", opacity: .8 }}>
+            Just tell me before you leave, or{" "}
+            <a href="mailto:colin@poshpork.com" style={link}>email me</a> within 7 days.
+            <br />&mdash; Colin
+          </p>
+
+          <div style={{ maxWidth: "520px", margin: "30px 0 0", padding: "20px 0", borderTop: "1px solid rgba(212,175,55,.25)" }}>
+            <p style={{ margin: "0 0 4px", color: "#d4af37", fontSize: "15px", fontWeight: 700 }}>Introductory offer</p>
+            <p style={{ margin: "0 0 10px", lineHeight: 1.2 }}>
+              <span style={{ fontFamily: "Cinzel, serif", fontSize: "38px", color: "#d4af37" }}>{PRICE}</span>{" "}
+              <span style={{ fontSize: "18px" }}>a person, coffee included</span>
+            </p>
+            <p style={{ ...para, margin: 0 }}>
+              Full price {FULL_PRICE}. Children under 16 go free.<br />
+              {DAYS}, {TIMES}.
             </p>
           </div>
 
-          <div style={{ maxWidth: "520px", marginTop: "34px" }}>
-            <SessionPicker />
+          <div style={{ maxWidth: "520px", marginTop: "10px" }}>
+            <SessionPicker
+              places={VENUES.map((v) => ({ town: v.town, news: v.news }))}
+              usual={`${DAYS}, ${TIMES}`}
+            />
           </div>
         </div>
       </section>
@@ -175,20 +265,19 @@ export default function ExperiencesPage() {
 
           <div>
             <p style={eyebrow}>Try it before you come</p>
-            <h2 style={h2}>Play the food games</h2>
+            <h2 style={h2}>What&rsquo;s your food philosophy?</h2>
             <p style={{ ...para, maxWidth: "50ch" }}>
-              Twelve short games from the film, on your phone. How much protein do
-              you really need? Is it keto or not? Which part of your body is richest
-              in omega-3?
+              Take the Food Philosophy Quiz: twenty questions, each with the answer and
+              the reason behind it. Play it alone, or argue it out as a family.
             </p>
             <p style={{ ...para, maxWidth: "50ch" }}>
-              Start with the one everyone argues about: put the four suspects on
-              trial and set their sentences.
+              There are also twelve short games from the film. Start by putting the four
+              food suspects on trial.
             </p>
 
             <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", marginTop: "22px" }}>
-              <a href={SUSPECT_URL} style={goldButton}>Who do you suspect?</a>
-              <a href={GAMES_URL} style={outlineButton}>All twelve games</a>
+              <a href={QUIZ_URL} style={goldButton}>Take the quiz</a>
+              <a href={GAMES_URL} style={outlineButton}>Play the twelve games</a>
             </div>
           </div>
         </div>
@@ -215,7 +304,7 @@ export default function ExperiencesPage() {
                 </p>
               ) : (
                 <p style={{ ...para, fontSize: "18px", marginBottom: 0 }}>
-                  The caf&eacute; will be announced here when the first {v.town} date opens.
+                  {v.news}
                 </p>
               )}
 
@@ -258,27 +347,8 @@ export default function ExperiencesPage() {
         </div>
       </section>
 
-      {/* HOSTING */}
-      <section style={{ ...section, background: "#141414" }}>
-        <div style={wrap}>
-          <h2 style={h2}>Running one yourself</h2>
-          <p style={{ ...para, maxWidth: "58ch" }}>
-            If you have a room, a screen and people who eat in &mdash; a finca, a
-            hotel, a restaurant with a quiet Tuesday &mdash; you can run these
-            yourself, as often as you like.
-          </p>
-          <p style={{ ...para, maxWidth: "58ch" }}>
-            You keep the food and drink. There is nothing to invoice between us, and
-            nothing to set up on the night beyond putting a code on the screen.
-          </p>
-          <p style={{ ...para, maxWidth: "58ch" }}>
-            <a href="/contact" style={link}>How it works for venues</a>
-          </p>
-        </div>
-      </section>
-
       {/* FOOT */}
-      <section style={{ ...section, paddingBottom: "clamp(72px,10vw,120px)" }}>
+      <section style={{ ...section, background: "#141414", paddingBottom: "clamp(72px,10vw,120px)" }}>
         <div style={wrap}>
           <div style={{
             borderLeft: "2px solid rgba(212,175,55,.4)",
@@ -286,9 +356,9 @@ export default function ExperiencesPage() {
             maxWidth: "58ch",
           }}>
             <p style={{ ...para, fontSize: "15px", marginBottom: 0, opacity: .8 }}>
-              The film is entertainment and education. It is not medical advice, and
-              nothing in it should replace a conversation with a doctor. Every claim
-              it makes is published with its source at{" "}
+              The caf&eacute; and the film are entertainment and education. They are not
+              medical advice, and nothing in them should replace a conversation with a doctor. Every claim
+              the film makes is published with its source at{" "}
               <a href="/evidence" style={link}>poshpork.com/evidence</a>.
             </p>
           </div>

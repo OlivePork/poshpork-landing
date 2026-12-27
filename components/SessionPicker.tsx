@@ -9,16 +9,30 @@ type Session = {
   venue_name: string | null;
   venue_town: string | null;
   starts_at: string;
+  duration_mins?: number;
   seats_left: number;
   adult_price_cents: number;
   extra_label: string | null;
   extra_cents: number | null;
 };
 
-export default function SessionPicker() {
+/**
+ * Pick Campos or Palma, then a date, then pay.
+ *
+ * places  the towns to offer, always shown even before a date is open.
+ *         news: what to say about a town that has no dates yet.
+ * usual   the normal days and times, shown while a town has no dates.
+ */
+export default function SessionPicker({
+  places,
+  usual,
+}: {
+  places: { town: string; news?: string }[];
+  usual: string;
+}) {
   const [sessions, setSessions] = useState<Session[] | null>(null);
   const [chosen, setChosen] = useState<Session | null>(null);
-  const [town, setTown] = useState<string>("");   // "" means every place
+  const [town, setTown] = useState<string>("");   // "" until they choose
   const [adults, setAdults] = useState(2);
   const [children, setChildren] = useState(0);
   const [extras, setExtras] = useState(0);
@@ -69,27 +83,25 @@ export default function SessionPicker() {
     return <p style={muted}>Loading dates&hellip;</p>;
   }
 
-  if (sessions.length === 0) {
-    return (
-      <p style={muted}>
-        No dates open just now. Write to{" "}
-        <a href="mailto:screening@poshpork.com" style={link}>screening@poshpork.com</a>{" "}
-        and I&apos;ll tell you when the next ones go up.
-      </p>
-    );
-  }
-
-  /** The towns that have dates open. The place buttons only appear when there is more than one. */
-  const towns = [...new Set(sessions.map((s) => s.venue_town).filter((t): t is string => !!t))].sort();
-  const shown = town ? sessions.filter((s) => s.venue_town === town) : sessions;
+  const place = places.find((p) => p.town === town);
+  const shown = sessions.filter((s) => s.venue_town === town);
 
   const pickTown = (t: string) => {
     setTown(t);
     // Don't leave a Campos date selected behind a Palma list.
-    if (t && chosen && chosen.venue_town !== t) {
+    if (chosen && chosen.venue_town !== t) {
       setChosen(null);
       setExtras(0);
     }
+  };
+
+  /** "10:00 to 11:30" */
+  const hours = (s: Session) => {
+    const at = (ms: number) => new Date(ms).toLocaleTimeString("en-GB", {
+      hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid",
+    });
+    const start = new Date(s.starts_at).getTime();
+    return `${at(start)} to ${at(start + (s.duration_mins ?? 90) * 60000)}`;
   };
 
   /** Grouped by month, so the dropdown has headings rather than ninety rows. */
@@ -104,44 +116,69 @@ export default function SessionPicker() {
     return [...out.entries()];
   })();
 
-  const price = (chosen?.adult_price_cents ?? 2000) / 100;
+  const price = (chosen?.adult_price_cents ?? 1500) / 100;
   const extraPrice = (chosen?.extra_cents ?? 700) / 100;
   const total = adults * price + extras * extraPrice;
 
   return (
     <div>
-      {towns.length > 1 && (
-        <div role="group" aria-label="Pick a place" style={{ marginBottom: "22px" }}>
-          <p style={label}>Pick a place</p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
-            {["", ...towns].map((t) => {
-              const on = town === t;
-              return (
-                <button
-                  key={t || "all"}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => pickTown(t)}
-                  style={{
-                    padding: "12px 20px",
-                    fontFamily: "inherit",
-                    fontSize: "16px",
-                    cursor: "pointer",
-                    borderRadius: "6px",
-                    border: "1px solid rgba(212,175,55,.55)",
-                    color: on ? "#0a0a0a" : "#d4af37",
-                    background: on ? "#d4af37" : "transparent",
-                  }}
-                >
-                  {t || "Both"}
-                </button>
-              );
-            })}
-          </div>
+      <div role="group" aria-label="Where would you like to come?" style={{ marginBottom: "22px" }}>
+        <p style={question}>Where would you like to come?</p>
+        <div style={{ display: "grid", gridTemplateColumns: `repeat(${places.length}, 1fr)`, gap: "12px" }}>
+          {places.map(({ town: t }) => {
+            const on = town === t;
+            return (
+              <button
+                key={t}
+                type="button"
+                aria-pressed={on}
+                onClick={() => pickTown(t)}
+                style={{
+                  padding: "16px 12px",
+                  fontFamily: "Cinzel, serif",
+                  fontSize: "18px",
+                  cursor: "pointer",
+                  borderRadius: "6px",
+                  border: "1px solid rgba(212,175,55,.55)",
+                  color: on ? "#0a0a0a" : "#d4af37",
+                  background: on ? "#d4af37" : "transparent",
+                }}
+              >
+                {t}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* A town with no dates yet: say when, and let them ask for a place */}
+      {place && shown.length === 0 && (
+        <div role="status">
+          <p style={{ ...muted, opacity: .9, marginBottom: "16px" }}>
+            {place.news ? `${place.news} ` : `Dates for ${town} open here soon. `}
+            Sessions will be on {usual}.
+          </p>
+          <a
+            href={`mailto:colin@poshpork.com?subject=${encodeURIComponent(`The Food Philosophy Café in ${town}`)}&body=${encodeURIComponent(`Hello Colin,\n\nPlease tell me when I can book for ${town}.\n\nThe day that suits me best: \nHow many of us: `)}`}
+            style={{
+              display: "inline-block",
+              padding: "14px 24px",
+              borderRadius: "6px",
+              textDecoration: "none",
+              fontFamily: "Cinzel, serif",
+              fontSize: "15px",
+              fontWeight: "bold",
+              color: "#0a0a0a",
+              background: "#d4af37",
+            }}
+          >
+            Email me when {town} opens
+          </a>
         </div>
       )}
 
-      <p style={label}>Pick a date</p>
+      {shown.length > 0 && (<>
+      <p style={question}>Which date?</p>
 
       {/* A dropdown rather than a list. Ninety dates is a scroll, and it
           pushed the part people actually have to fill in off the screen.
@@ -183,16 +220,17 @@ export default function SessionPicker() {
                 hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid",
               });
               const gone = s.seats_left <= 0;
-              // Short on purpose: "Sat 9 Jan · 10:00 · Palma · 12 left"
+              // Short on purpose: "Sat 9 Jan · 10:00 · 12 left"
               return (
                 <option key={s.id} value={s.id} disabled={gone}>
-                  {day} · {time}{s.venue_town ? ` · ${s.venue_town}` : ""} · {gone ? "full" : `${s.seats_left} left`}
+                  {day} · {time} · {gone ? "full" : `${s.seats_left} left`}
                 </option>
               );
             })}
           </optgroup>
         ))}
       </select>
+      </>)}
 
       {chosen && (
         <div style={{
@@ -206,10 +244,9 @@ export default function SessionPicker() {
               <strong style={{ color: "#d4af37" }}>
                 {[chosen.venue_name, chosen.venue_town].filter(Boolean).join(", ")}
               </strong><br />
-              {new Date(chosen.starts_at).toLocaleString("en-GB", {
-                weekday: "long", day: "numeric", month: "long",
-                hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid",
-              })}
+              {new Date(chosen.starts_at).toLocaleDateString("en-GB", {
+                weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Madrid",
+              })}, {hours(chosen)}
             </p>
           )}
 
@@ -353,7 +390,7 @@ const muted: React.CSSProperties = {
   margin: 0,
 };
 
-const link: React.CSSProperties = {
-  color: "#d4af37",
-  textDecoration: "underline",
+const question: React.CSSProperties = {
+  fontSize: "17px",
+  margin: "0 0 12px",
 };

@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Food Philosophy Quiz | Posh Pork</title>
+<meta name="description" content="Twenty questions about food, each with the answer and the reason behind it. Play alone or argue it out as a table.">
+<link rel="canonical" href="https://www.poshpork.com/food-philosophy-quiz.html">
+<meta property="og:title" content="The Food Philosophy Quiz">
+<meta property="og:description" content="Twenty questions about food. What does your food philosophy say about you?">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Direction: a dark case-file court that sits well on a cafe TV. Gold for the house, three verdict colours, one colour per table. */
+:root{
+  --bg:#0f0e0c;
+  --panel:#1a1814;
+  --panel-2:#221f19;
+  --line:#3a352c;
+  --text:#f2ead9;
+  --muted:#b9ae94;
+  --gold:#dcb540;
+  --gold-ink:#1b1608;
+  --guilty:#ec6a4f;
+  --innocent:#62b985;
+  --depends:#72aee0;
+  --t1:#ee8a6e;
+  --t2:#5fc3b1;
+  --t3:#ab9de6;
+  --t4:#e8c653;
+  --display:"Fraunces", Georgia, "Times New Roman", serif;
+  --body:"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);font-size:17px;line-height:1.5;-webkit-text-size-adjust:100%}
+body{min-height:100%;background:
+  radial-gradient(1200px 500px at 50% -120px, rgba(220,181,64,.10), transparent 70%), var(--bg)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 56px}
+
+/* header */
+.top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:20px 0 14px}
+.brand{display:flex;flex-direction:column;line-height:1.1}
+.brand b{font-family:var(--display);font-weight:700;font-size:1.25rem;letter-spacing:.02em}
+.brand span{color:var(--muted);font-size:.8rem;letter-spacing:.14em;text-transform:uppercase}
+.fiction{color:var(--muted);font-size:.85rem;border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+.pips{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 14px}
+.pip{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:transparent;font-weight:600;font-size:.85rem;color:var(--muted);display:grid;place-items:center;padding:0}
+.pip.done{background:var(--panel-2);color:var(--text);border-color:#5a5242}
+.pip.now{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+
+/* scoreboard */
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-bottom:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.score{display:flex;align-items:center;justify-content:space-between;gap:12px;border-left:6px solid var(--tc)}
+.score .nm{font-weight:600;color:var(--muted);font-size:.95rem;overflow-wrap:anywhere}
+.score .nm small{display:block;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:#8d836c;font-weight:500}
+.age{font-family:var(--display);font-weight:700;font-size:clamp(2.6rem,6vw,3.6rem);line-height:1;font-variant-numeric:tabular-nums}
+.sr{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.chg{display:inline-block;font-family:var(--body);font-size:1rem;font-weight:700;vertical-align:middle;padding:2px 8px;border-radius:999px}
+.chg.up{background:rgba(98,185,133,.18);color:var(--innocent)}
+.chg.down{background:rgba(236,106,79,.18);color:var(--guilty)}
+.chg.zero{background:rgba(185,174,148,.14);color:var(--muted)}
+
+/* stage */
+.stage{background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,34px);position:relative;overflow:hidden}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.tag{background:var(--gold);color:var(--gold-ink);font-weight:700;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;border-radius:6px;padding:4px 10px}
+.chip{border:1px solid var(--line);color:var(--muted);font-size:.8rem;border-radius:999px;padding:3px 11px}
+.rnd{margin-left:auto;color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:var(--display);font-weight:500;margin:0;text-wrap:balance}
+.q{font-size:clamp(1.55rem,3.6vw,2.5rem);line-height:1.22;max-width:30ch}
+.q.long{max-width:44ch;font-size:clamp(1.35rem,3vw,2rem)}
+.clues{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;max-width:460px}
+.clues li{background:#f2ead9;color:#1b1608;font-weight:600;border-radius:6px;padding:7px 14px;font-size:1.05rem;display:flex;justify-content:space-between;gap:14px}
+.clues li span{font-weight:500;color:#6a5f46;font-size:.85rem}
+.cluebtn{margin-top:12px;background:transparent;border:1px dashed var(--gold);color:var(--gold);border-radius:8px;padding:8px 14px;font-weight:600}
+.cluebtn:hover{background:rgba(220,181,64,.08)}
+
+.stamp{display:inline-block;margin-top:20px;transform:rotate(-3deg);border:4px solid var(--sc);color:var(--sc);font-family:var(--display);font-weight:700;font-size:clamp(1.3rem,3.4vw,2.3rem);letter-spacing:.06em;text-transform:uppercase;padding:6px 18px;border-radius:8px;background:rgba(15,14,12,.55);max-width:100%;line-height:1.1;animation:slam .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes slam{from{transform:rotate(-3deg) scale(1.6);opacity:0}to{transform:rotate(-3deg) scale(1);opacity:1}}
+
+.why{margin-top:22px;border-top:1px solid var(--line);padding-top:18px;display:grid;gap:14px}
+.why p{margin:0;max-width:68ch}
+.over{background:rgba(220,181,64,.09);border:1px solid rgba(220,181,64,.4);border-radius:12px;padding:12px 16px;max-width:68ch}
+.over b{color:var(--gold);display:block;font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:2px}
+
+/* table panels */
+.tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:16px}
+.tp{border-top:6px solid var(--tc);display:flex;flex-direction:column;gap:12px}
+.tp h3{font-size:1.15rem;font-weight:700;display:flex;align-items:center;gap:10px}
+.lbl{font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:#988d73;font-weight:600;margin-bottom:6px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;width:100%}
+.opt i{font-style:normal;font-weight:700;color:var(--muted);min-width:1.2em}
+.opt:hover{border-color:#6b6350}
+.opt[aria-pressed="true"]{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 16%,var(--bg));box-shadow:inset 0 0 0 1px var(--tc)}
+.opt.right{border-color:var(--innocent);background:rgba(98,185,133,.14)}
+.opt.wrong{border-color:var(--guilty);background:rgba(236,106,79,.12)}
+.opt.static{cursor:default}
+.stakes{display:flex;gap:6px;flex-wrap:wrap}
+.stk{flex:1;min-width:48px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 6px;text-align:center;font-weight:700}
+.stk small{display:block;font-weight:500;font-size:.68rem;color:var(--muted);letter-spacing:.04em}
+.stk[aria-pressed="true"]{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+.stk[aria-pressed="true"] small{color:#4a3d14}
+.res{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.92rem;color:var(--muted)}
+
+.bar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;margin-top:18px}
+.hint{color:var(--muted);font-size:.92rem}
+.go{background:var(--gold);color:var(--gold-ink);border:0;border-radius:12px;padding:14px 26px;font-weight:700;font-size:1.05rem}
+.go:hover:not(:disabled){filter:brightness(1.08)}
+.go:disabled{opacity:.4;cursor:not-allowed}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:12px;padding:12px 20px;font-weight:600;color:var(--muted)}
+.ghost:hover{border-color:#6b6350;color:var(--text)}
+
+/* setup */
+.hero{padding:10px 0 6px}
+.hero .kicker{color:var(--gold);letter-spacing:.16em;text-transform:uppercase;font-weight:700;font-size:.82rem}
+.hero h1{font-size:clamp(2.3rem,7vw,4.6rem);line-height:1.03;margin:8px 0 14px;font-weight:700}
+.hero h1 em{color:var(--gold);font-style:italic;font-weight:500}
+.def{max-width:56ch;color:var(--muted);font-size:1.12rem}
+.def b{color:var(--text);font-family:var(--display);font-weight:700;font-size:1.25rem}
+.def i{color:var(--text)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:26px 0}
+.steps .card b{font-family:var(--display);font-size:1.2rem;font-weight:700;display:block;margin-bottom:4px}
+.steps .card span{color:var(--muted);font-size:.96rem}
+.steps .n{color:var(--gold);font-weight:700;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px;display:block}
+.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:52px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+.seg.rule button{flex:1 1 100%;text-align:left;font-weight:600}
+.seg.rule button small{display:block;font-weight:500;opacity:.85;margin-top:2px}
+.names{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.names input{width:100%;background:var(--bg);border:1px solid var(--line);border-left:6px solid var(--tc);border-radius:10px;padding:10px 12px;color:var(--text);font:inherit}
+.final{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px;align-items:center}
+a{color:var(--gold)}
+.ledger{margin-top:26px;color:var(--muted);font-size:.92rem;max-width:70ch}
+
+/* end */
+.podium{display:grid;gap:14px;margin-top:8px}
+.pod{display:grid;grid-template-columns:auto 1fr;gap:6px 22px;align-items:center;border-left:8px solid var(--tc)}
+.pod .big{font-family:var(--display);font-weight:700;font-size:clamp(3.4rem,9vw,5.6rem);line-height:1;font-variant-numeric:tabular-nums}
+.pod h3{font-size:clamp(1.2rem,2.6vw,1.7rem);font-weight:700}
+.pod p{margin:2px 0 0;color:var(--muted)}
+.pod .rank{color:var(--gold);font-weight:700;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase}
+.club{color:var(--gold)}
+
+@media (max-width:640px){
+  .rnd{margin-left:0}
+  .pod{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.stamp{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+const START = 75;
+const TABLE_COLORS = ['var(--t1)','var(--t2)','var(--t3)','var(--t4)'];
+const VERDICT = ['Guilty','Innocent','It depends'];
+
+const ROUNDS = [
+  /* ---------- PROTEIN ---------- */
+  { tag:'Riddle', status:'Settled',
+    q:'I build your muscles, skin, hair and the enzymes that run your body. Your body keeps no store of me set aside, so you need me every day. What am I?',
+    options:['Carbohydrate','Protein','Fat','Fibre'], correct:1,
+    why:'Protein. It is made of amino acids, and nine of them are essential: your body cannot make them, so they must come from food. Your body stores energy as fat and glycogen, but it keeps no protein store set aside, so when you run short it takes protein from muscle.',
+    over:'How much protein do you think you ate yesterday? Would you guess high or low?' },
+  { tag:'Quiz', status:'Settled',
+    q:'A woman weighs 72 kg. What is the least protein she needs each day to stay healthy?',
+    options:['About 20 g','About 58 g','About 100 g','About 150 g'], correct:1,
+    why:'About 58 g. The usual minimum is 0.8 g of protein for every kilo of body weight, which is enough to prevent deficiency in young, healthy adults. Many experts think people over 65 need more, around 1 to 1.3 g per kilo, to hold on to muscle. For a sense of scale, 58 g is roughly a chicken breast plus two eggs and a pot of Greek yoghurt.',
+    over:'Does that sound like more or less than you eat? Who at the table eats the most protein?' },
+  { tag:'Puzzle', status:'Settled',
+    q:'Your body builds protein from nine essential amino acids, like a nine-piece puzzle. It also cannot digest all of it. Which food gives you the whole puzzle and lets you absorb about 95% of it?',
+    options:['Lentils','Pork chop','Rice','Wholemeal bread'], correct:1,
+    why:'The pork chop. Meat, fish and eggs supply all nine pieces and are around 95% digestible. Lentils are short of methionine, and rice and bread are short of lysine. Fibre and tough plant cell walls also get in the way, so less of their protein gets used. Plants can still team up: rice and lentils together make the full set.',
+    over:'If you ate no meat, fish or eggs, how would you make sure you got all nine pieces?' },
+  { tag:'Riddle', status:'Settled',
+    q:'You stopped growing years ago, yet every day your body breaks down and rebuilds a huge amount of its own protein: muscle, gut lining, antibodies, enzymes. Roughly how much?',
+    options:['About 5 g','About 50 g','About 300 to 400 g','About 2 kg'], correct:2,
+    why:'About 300 to 400 g a day, far more than the 50 to 80 g most people eat. Most of the amino acids get recycled, and the food you eat tops up what is lost. Your gut lining is replaced every few days, and your antibodies, hormones like insulin, and the collagen in your skin and joints are all protein.',
+    over:'Where do you feel it first when you are run down: skin, hair, nails or energy?' },
+
+  /* ---------- ENERGY AND FAT ---------- */
+  { tag:'Riddle', status:'Settled (how much is ideal is argued)',
+    q:'There are three main sources of energy in food. Two of them you must eat to survive. The third your body can make for itself from the other two. Which one could you, in theory, never eat?',
+    options:['Protein','Fat','Carbohydrate'], correct:2,
+    why:'Carbohydrate. Your liver can make all the glucose your body needs from protein and fat, so there is no amount of carbohydrate you strictly must eat. Protein and certain fats are essential. Official advice still sets a figure of about 130 g of carbohydrate a day, based on what the brain usually burns, and how much is ideal is still argued.',
+    over:'Were you taught that carbohydrates are the most important part of a meal? Where did that idea come from?' },
+  { tag:'Riddle', status:'Settled',
+    q:'Testosterone, oestrogen and the stress hormone cortisol are all built from me. Your brain is full of me, and I am the raw material for vitamin D. Who am I?',
+    options:['Sugar','Cholesterol','Protein','Salt'], correct:1,
+    why:'Cholesterol, a fat-like molecule your body makes and uses everywhere. Every sex hormone and stress hormone is built from it. Your brain holds about a quarter of the cholesterol in your body, and sunlight on your skin turns a form of it into vitamin D. Fat also carries the vitamins A, D, E and K into your body.',
+    over:'Is cholesterol a villain, a hero, or both? What changed your mind, if anything?' },
+  { tag:'Guess the number', status:'One large observational study',
+    q:'A study followed about 2,200 older Americans for 11 years and measured the omega-3 in their blood. Having a high level was linked to living longer, by about the same amount of time as which habit?',
+    options:['Drinking two glasses of wine a day','Not smoking','Walking 10,000 steps a day','Sleeping eight hours a night'], correct:1, long:true,
+    why:'Not smoking. Smoking took about 4.7 years off life expectancy, about the same as people gained from having high omega-3 levels, mostly from eating oily fish. (McBurney and colleagues, American Journal of Clinical Nutrition, 2021.) The average American omega-3 level is about 5%; a reading of 8% or more is thought to be protective. This kind of study shows a link, not proof of cause.',
+    over:'When did you last eat sardines, mackerel or salmon? Would a blood test change your habits?' },
+  { tag:'Riddle', status:'Settled',
+    q:'I am a fat with a long, bendy tail. I make up a large share of the fat in your brain and in the light-sensing cells of your eyes. Your body makes very little of me, so I mostly come from fish and seafood. Who am I?',
+    options:['DHA, an omega-3','Omega-6 from sunflower oil','Saturated fat from butter','Trans fat'], correct:0, long:true,
+    why:'DHA, the omega-3 that is most concentrated in the brain and eyes. Its flexible shape keeps cell membranes supple, which helps nerve cells signal and lets your eyes catch light. Plants supply a shorter omega-3 called ALA, but the body turns only a small fraction of it into DHA.',
+    over:'Fish was once called "brain food". Old wives’ tale or wisdom?' },
+
+  /* ---------- CARBOHYDRATE AND BLOOD SUGAR ---------- */
+  { tag:'Riddle', status:'Settled',
+    q:'Your body can run on two main fuels. If your food philosophy is low fat, with plenty of bread, pasta, rice and cereal, what is your body mostly running on?',
+    options:['Fat','Glucose, a sugar','Protein','Ketones'], correct:1,
+    why:'Glucose. Starch in bread, pasta, rice and cereal is a chain of glucose molecules that comes apart in digestion, so to your body it arrives as sugar. When glucose is plentiful your body burns it first and stores the surplus, partly as fat. When glucose runs low, it switches to burning fat.',
+    over:'If you had to choose one fuel to run on, which would you choose, and why?' },
+  { tag:'Guess the number', status:'Settled',
+    q:'An adult has about 5 litres of blood. How much sugar is dissolved in all of it at any one time?',
+    options:['About 1 teaspoon','About 5 teaspoons','About 1 tablespoon','About half a cup'], correct:0,
+    why:'About one teaspoon, roughly 5 g. A can of cola has about 35 g, seven times that, and a bowl of white rice breaks down to even more glucose. Your body has to clear the excess fast, so insulin moves it into muscle, liver and fat cells.',
+    over:'Knowing it is one teaspoon, how does a can of cola look to you now?' },
+  { tag:'Riddle', status:'Promising, mostly lab and animal studies',
+    q:'I am your cells’ recycling crew. I break down worn-out and damaged parts so they can be rebuilt. I won a Nobel Prize in 2016. I work hardest when you have not eaten for a while, and every snack sends me back on my break. Who am I?',
+    options:['Digestion','Autophagy','Inflammation','Fermentation'], correct:1, long:true,
+    why:'Autophagy, which means "self-eating". Yoshinori Ohsumi won the 2016 Nobel Prize for showing how it works. Insulin and incoming nutrients switch it down, and fasting switches it up. After roughly 12 hours or more without food, the body also starts burning more fat and making ketones, the fuel our ancestors ran on between meals. Most of the autophagy evidence comes from cells and animals, and how long a person needs to fast is still being worked out.',
+    over:'How long is it between your last bite at night and your first in the morning? Is snacking a habit or a need?' },
+  { tag:'Riddle', status:'Settled',
+    q:'Cattle grazing on land that is short of phosphorus start doing something odd. What?',
+    options:['Eating soil','Chewing old bones','Drinking seawater','Stripping tree bark'], correct:1,
+    why:'They chew bones, which are rich in phosphorus. Animals can sense what they are short of and hunt for it. This is nutritional wisdom: an appetite that steers the body towards what it needs. The open question is whether flavourings, sweeteners and refined foods confuse that wisdom in us.',
+    over:'Have you ever craved a food and later realised your body needed it?' },
+
+  /* ---------- PROCESSED FOOD: HOW IT GETS PAST THE BODY’S DEFENCES ---------- */
+  { tag:'Find the culprit', status:'Settled chemistry, argued effects',
+    q:'A cheap snack is mostly starch, oil and salt, with almost no protein. One ingredient makes it taste savoury and meaty, the taste your tongue uses to detect protein. Which is the culprit?',
+    options:['Citric acid','Monosodium glutamate (or yeast extract)','Xanthan gum','Sorbitol'], correct:1, long:true,
+    why:'Monosodium glutamate, or yeast extract, which is rich in glutamate. Glutamate gives the savoury taste called umami, which naturally signals protein in meat, cheese and broth. In a snack it promises protein that is not there. MSG is considered safe at normal amounts; whether this trick leads people to overeat is still argued.',
+    over:'Which savoury snack is hardest for you to resist? Check its label next time you buy it.' },
+  { tag:'Find the culprit', status:'Small trial, clear result',
+    q:'Which ingredient, found in crisps, sauces and sports drinks, can raise your blood sugar even faster than table sugar, setting you up for a crash a few hours later?',
+    options:['Maltodextrin','Salt','Pectin','Vinegar'], correct:0,
+    why:'Maltodextrin, a starch broken into short glucose chains that is absorbed very fast. In a 2013 Harvard trial, 12 men drank two milkshakes with the same calories and taste. Four hours after the fast-digesting one, their blood sugar was lower, they were hungrier, and the brain’s reward and craving area lit up. As blood sugar falls, stress hormones such as adrenaline rise and hunger signals tell the brain to eat again.',
+    over:'What time of day do you get your energy crash, and what do you reach for?' },
+  { tag:'Build the recipe', status:'Strong evidence',
+    q:'You are a food designer. Your brief: a snack nobody can stop eating. Which recipe gets past the body’s "I’m full" signals best?',
+    options:['Pure sugar','Pure fat','Fat and sugar together, a pinch of salt, and a crunch that melts away','Protein and fibre'], correct:2, long:true,
+    why:'Fat and sugar together, with salt and a crunch that melts. Nature rarely puts lots of sugar and lots of fat in one food; milk is a famous exception, and it is designed to make babies grow. Food designers search for the "bliss point", the exact amount that maximises craving. A food that melts in the mouth also seems to slip past the body’s sense of how much it has eaten. Protein and fibre fill you up fastest.',
+    over:'Name a food that hits all four. When did you last stop at one?' },
+
+  /* ---------- DAMAGE AND REPAIR ---------- */
+  { tag:'Riddle', status:'Settled',
+    q:'The same reaction that browns your toast happens slowly inside you when spare sugar sticks to proteins. It stiffens the collagen in your skin and blood vessels, and your doctor measures it in your red blood cells as HbA1c. What is it called?',
+    options:['Fermentation','Glycation','Hydration','Digestion'], correct:1, long:true,
+    why:'Glycation. Sugar sticks to proteins and forms what are called advanced glycation end products, or AGEs. They stiffen collagen, which shows as wrinkles and stiff arteries, and high blood sugar speeds it up. Too much fuel in the cell’s power stations also creates extra free radicals, unstable molecules that damage the cell around them.',
+    over:'Have you ever seen someone look older or younger than their age because of how they eat?' },
+  { tag:'Quiz', status:'Settled chemistry, health effects hotly argued',
+    q:'Fats with more double bonds bend more, and every double bond is a weak spot that oxygen and free radicals can attack. Leave these in a hot pan: which turns rancid fastest?',
+    options:['Butter','Coconut oil','Olive oil','Sunflower oil'], correct:3, long:true,
+    why:'Sunflower oil. It is mostly polyunsaturated omega-6 fat, with the most double bonds, so it oxidises fastest. Olive oil is mostly monounsaturated, with one double bond, and butter and coconut oil are mostly saturated, with none. Some researchers argue that the same thing happens in the body, where polyunsaturated fats in LDL particles get damaged and help drive heart disease. Most health bodies still advise swapping saturated for unsaturated fat, because it lowers LDL cholesterol. This one divides experts.',
+    over:'Which fat do you cook with, and why did you choose it?' },
+  { tag:'Correlation or cause?', status:'A link, not a proof',
+    q:'Hong Kong has one of the longest life expectancies in the world. How does its meat-eating compare?',
+    options:['Among the lowest in the world','About average','Among the highest in the world','Mostly vegetarian'], correct:2,
+    why:'Among the highest in the world, according to University of Hong Kong researchers. Estimates vary widely, from about 200 g a person a day to more than 600 g. That does not prove meat helps you live longer: Hong Kong is also wealthy, with excellent healthcare and low infant deaths. But it does show that a lot of meat and a long life can go together, and that a link between two things needs careful handling in both directions.',
+    over:'Which health headline have you believed because the numbers looked convincing?' },
+  { tag:'Quiz', status:'Settled for food, not for pills',
+    q:'Cut an apple and it turns brown as oxygen attacks it. Squeeze lemon juice on it and it stays white. What does the lemon add?',
+    options:['Acid that kills bacteria','Vitamin C, an antioxidant','Sugar that seals the surface','Water that washes off the oxygen'], correct:1,
+    why:'Vitamin C, an antioxidant. It gives itself up to the oxygen so the apple does not have to. Fruit and vegetables are full of antioxidants, such as vitamin C and polyphenols, that do the same for your cells against free radicals. Large trials of antioxidant pills mostly found no benefit, and beta-carotene pills even raised lung cancer in smokers, so the whole food seems to matter.',
+    over:'How many different colours of fruit and veg did you eat this week?' },
+  { tag:'Finale: double or nothing', status:'Settled', finale:true,
+    q:'Final riddle. Your skin makes me from a form of cholesterol when the sun shines on it. Many people in sunny Spain are still short of me in winter. Who am I?',
+    options:['Vitamin C','Vitamin B12','Vitamin D','Vitamin K'], correct:2,
+    why:'Vitamin D. Sunlight on the skin turns a form of cholesterol into it, which is why life indoors can leave you short. It helps you absorb calcium for bones, supports your immune system, and acts more like a hormone than a vitamin. Oily fish, egg yolks and liver are the main food sources, and in winter the sun is often too low to make much.',
+    over:'Looking back over the twenty rounds, which one changed your mind?' }
+];
+const N = ROUNDS.length;
+
+const TITLES = [
+  {min:110, name:'The Supercentenarians', line:'Legendary. Scientists want to study you.'},
+  {min:100, name:'The Centenarian Club', line:'A long, well-argued life.'},
+  {min:90,  name:'Almost There', line:'Nearly at the century, with plenty still to say.'},
+  {min:75,  name:'Respectable Eaters', line:'Solid, sensible and well fed.'},
+  {min:-999,name:'Living on Borrowed Biscuits', line:'Brave bets. Excellent stories.'}
+];
+const titleFor = a => TITLES.find(t => a >= t.min);
+
+let S = {
+  screen:'setup', n:1, names:['Player 1','Player 2','Player 3','Player 4'],
+  rule:'soft', i:0, phase:'ask', clues:2, picks:{}, stakes:{}, results:{}, animate:false
+};
+
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+const k = (r,t) => r+'-'+t;
+
+/* scoring: pure, so it can be tested on its own */
+function score(round, stake, isRight, rule){
+  if(round.confess) return isRight ? 1 : 0;
+  if(stake === 0) return 0;
+  if(isRight) return stake;
+  return rule === 'soft' ? -(round.finale ? 2 : 1) : -stake;
+}
+function ageOf(t, before){
+  let a = START;
+  for(const r in S.results){
+    if(before !== undefined && +r >= before) continue;
+    a += S.results[r][t] || 0;
+  }
+  return a;
+}
+const sign = d => d>0 ? '+'+d : d<0 ? '−'+Math.abs(d) : '0';
+
+/* ---------- views ---------- */
+function head(){
+  const pips = S.screen === 'play' ? `<div class="pips" role="group" aria-label="Jump to round">${
+    ROUNDS.map((_,r)=>`<button class="pip ${r===S.i?'now':(S.results[r]?'done':'')}" data-act="jump" data-r="${r}" aria-label="Round ${r+1}" title="Round ${r+1}">${r+1}</button>`).join('')
+  }</div>` : '';
+  return `<header class="top">
+    <div class="brand"><b>The Food Philosophy Quiz</b><span><a href="/experiences">poshpork.com</a></span></div>
+    <div class="fiction">Pretend years. Real food for thought.</div>
+  </header>${pips}`;
+}
+
+function setupView(){
+  const tc = i => TABLE_COLORS[i];
+  return `<main>
+  <section class="hero">
+    <div class="kicker">Grab a coffee and pull up a chair</div>
+    <h1>The Food <em>Philosophy</em> Quiz</h1>
+    <p class="def"><b>Put your years on the table.</b> What goes in your shopping trolley is your food philosophy, and every choice is a trade-off you pay for, or get paid for, years down the line. This game puts yours to the test. You start at ${START}, bet years on what you believe, and see where your food philosophy takes you.</p>
+  </section>
+
+  <section class="steps" aria-label="How it works">
+    <div class="card"><span class="n">1. Debate</span><b>You are the jury</b><span>Read the question and choose an answer. Playing with others? Argue it out first.</span></div>
+    <div class="card"><span class="n">2. Stake</span><b>Bet your years</b><span>Stake 0, 1 or 2 years on how sure you are. The finale doubles the stakes.</span></div>
+    <div class="card"><span class="n">3. Reveal</span><b>See the ruling</b><span>Right answers earn the years you staked. Wrong answers cost you some. Everyone starts at ${START}.</span></div>
+  </section>
+
+  <section class="setup">
+    <div class="card">
+      <div class="lbl">How many players or teams?</div>
+      <div class="seg">${[1,2,3,4].map(n=>`<button data-act="count" data-n="${n}" aria-pressed="${S.n===n}">${n}</button>`).join('')}</div>
+      <div class="names">${S.names.slice(0,S.n).map((nm,i)=>`<input data-name="${i}" value="${esc(nm)}" aria-label="Name of player or team ${i+1}" style="--tc:${tc(i)}" maxlength="22">`).join('')}</div>
+    </div>
+    <div class="card">
+      <div class="lbl">When a bet goes wrong</div>
+      <div class="seg rule">
+        <button data-act="rule" data-v="soft" aria-pressed="${S.rule==='soft'}">Gentle<small>A wrong answer costs 1 year, however much you staked (2 in the finale).</small></button>
+        <button data-act="rule" data-v="fair" aria-pressed="${S.rule==='fair'}">Fair<small>A wrong answer costs exactly what you staked.</small></button>
+      </div>
+    </div>
+  </section>
+
+  <div class="final">
+    <button class="go" data-act="start">Start round 1</button>
+    <span class="hint">Everyone starts at ${START}. Bet well and you could reach 100. Bet badly and you will be living on borrowed biscuits.</span>
+  </div>
+  <p class="ledger">The years are pretend and the figures are rounded. This is for curiosity and conversation, not medical advice. <a href="/experiences">Come and talk it over at The Food Philosophy Café in Mallorca.</a></p>
+  </main>`;
+}
+
+function board(){
+  const reveal = S.phase === 'reveal';
+  return `<section class="board" aria-label="Running life expectancy">${
+    Array.from({length:S.n},(_,t)=>{
+      const from = ageOf(t, S.i), to = ageOf(t);
+      const d = reveal ? (S.results[S.i]||[])[t] : null;
+      return `<div class="card score" style="--tc:${TABLE_COLORS[t]}">
+        <div class="nm">${esc(S.names[t])}<small>Fictional life expectancy</small></div>
+        <div class="sr"><span class="age" data-from="${reveal?from:to}" data-to="${to}">${reveal&&S.animate?from:to}</span>${
+          reveal ? `<span class="chg ${d>0?'up':d<0?'down':'zero'}">${sign(d)}</span>` : ''}</div>
+      </div>`;}).join('')
+  }</section>`;
+}
+
+function playView(){
+  const R = ROUNDS[S.i], reveal = S.phase === 'reveal';
+  const letters = 'ABCD';
+  const stamp = reveal ? (() => {
+    const txt = R.options[R.correct].replace(/\s+\(.*\)/,'').trim();
+    let col = 'var(--gold)';
+    if(R.verdict) col = R.correct===0?'var(--guilty)':R.correct===1?'var(--innocent)':'var(--depends)';
+    if(R.confess) return '';
+    return `<div class="stamp" style="--sc:${col}">${esc(txt)}</div>`;
+  })() : '';
+
+  const clues = R.clues ? `<ul class="clues">${R.clues.slice(0,S.clues).map((c,i)=>`<li>${esc(c)}<span>line ${i+1}</span></li>`).join('')}</ul>${
+    (!reveal && S.clues < R.clues.length) ? `<button class="cluebtn" data-act="clue">Reveal another line (${S.clues} of ${R.clues.length} showing)</button>` : ''}` : '';
+
+  const stage = `<section class="stage">
+    <div class="meta"><span class="tag">${esc(R.tag)}</span><span class="chip">${esc(R.status)}</span><span class="rnd">Round ${S.i+1} of ${N}</span></div>
+    <h2 class="q ${R.long?'long':''}">${esc(R.q)}</h2>
+    ${clues}
+    ${stamp}
+    ${reveal ? `<div class="why"><p>${esc(R.why)}</p><div class="over"><b>Over to you</b>${esc(R.over)}</div></div>` : ''}
+  </section>`;
+
+  const maxStake = R.finale ? 4 : 2;
+  const stakeLabels = R.finale ? ['Safe','','','','All in'] : ['Just scoring','Confident','Certain'];
+  const tables = `<section class="tables">${
+    Array.from({length:S.n},(_,t)=>{
+      const pick = S.picks[k(S.i,t)], stake = S.stakes[k(S.i,t)] || 0;
+      const opts = R.options.map((o,oi)=>{
+        let cls = 'opt', pressed = '';
+        if(reveal){
+          cls += ' static';
+          if(oi === R.correct) cls += ' right';
+          else if(oi === pick) cls += ' wrong';
+        }
+        return `<button class="${cls}" data-act="pick" data-t="${t}" data-o="${oi}" aria-pressed="${pick===oi}" ${reveal?'disabled':''}><i>${R.confess?'':letters[oi]}</i><span>${esc(o)}</span></button>`;
+      }).join('');
+      const stakes = (R.confess) ? '' : `<div>
+          <div class="lbl">Years staked</div>
+          <div class="stakes">${Array.from({length:maxStake+1},(_,s)=>`<button class="stk" data-act="stake" data-t="${t}" data-s="${s}" aria-pressed="${stake===s}" ${reveal?'disabled':''}>${s}${stakeLabels[s]?`<small>${stakeLabels[s]}</small>`:''}</button>`).join('')}</div>
+        </div>`;
+      const res = reveal ? `<div class="res"><span>${R.confess ? (pick===0?'Confessed':'Passed') : (pick===R.correct?'Correct':'Missed')}${(!R.confess)?', staked '+stake:''}</span><b>${sign((S.results[S.i]||[])[t])} years</b></div>` : '';
+      return `<div class="card tp" style="--tc:${TABLE_COLORS[t]}">
+        <h3>${esc(S.names[t])}</h3>
+        <div><div class="lbl">Your answer</div><div class="opts">${opts}</div></div>
+        ${stakes}${res}
+      </div>`;}).join('')
+  }</section>`;
+
+  const allPicked = Array.from({length:S.n},(_,t)=>S.picks[k(S.i,t)]!==undefined).every(Boolean);
+  const last = S.i === N-1;
+  const bar = reveal
+    ? `<div class="bar"><span class="hint">Ruling given. Talk it over before moving on.</span><button class="go" data-act="next">${last?'See the final ages':'Next round'}</button></div>`
+    : `<div class="bar"><span class="hint">${allPicked?'Ready to reveal.':'Choose an answer to carry on.'}</span><button class="go" data-act="lock" ${allPicked?'':'disabled'}>${R.confess?'Close the round':'Lock in and reveal'}</button></div>`;
+  return `<main>${stage}${tables}${bar}</main>`;
+}
+
+function endView(){
+  const rows = Array.from({length:S.n},(_,t)=>({t, age:ageOf(t)})).sort((a,b)=>b.age-a.age);
+  const right = t => { let c=0; ROUNDS.forEach((R,r)=>{ if(!R.confess && S.picks[k(r,t)]===R.correct) c++; }); return c; };
+  const staked = t => ROUNDS.reduce((s,R,r)=> s + (R.confess?0:(S.stakes[k(r,t)]||0)),0);
+  const gradable = ROUNDS.filter(r=>!r.confess).length;
+  return `<main>
+    <section class="hero"><div class="kicker">The verdict is in</div>
+    <h1>Where you <em>land</em></h1></section>
+    <div class="podium">${rows.map((x,i)=>{
+      const ti = titleFor(x.age);
+      return `<div class="card pod" style="--tc:${TABLE_COLORS[x.t]}">
+        <div class="big ${x.age>=100?'club':''}">${x.age}</div>
+        <div><div class="rank">${i===0&&S.n>1?'Longest living':'Player '+(x.t+1)} &middot; ${esc(S.names[x.t])}</div>
+        <h3>${esc(ti.name)}</h3>
+        <p>${esc(ti.line)} ${right(x.t)} of ${gradable} right, ${staked(x.t)} years staked.</p></div>
+      </div>`;}).join('')}</div>
+    <div class="final">
+      <button class="go" data-act="again">Play again</button>
+      <button class="ghost" data-act="home">Change players or rules</button>
+      <span class="hint">Pretend years. Real food for thought.</span>
+    </div>
+    <p class="ledger">Want to argue about the answers? <a href="/experiences">Come to The Food Philosophy Café</a>, a 90-minute conversation over coffee in Mallorca.</p>
+  </main>`;
+}
+
+/* ---------- render + events ---------- */
+const app = document.getElementById('app');
+function render(){
+  app.innerHTML = head() + (S.screen==='setup' ? setupView() : S.screen==='play' ? board()+playView() : endView());
+  if(S.screen==='play' && S.phase==='reveal' && S.animate){ S.animate=false; tween(); }
+}
+function tween(){
+  const els = [...document.querySelectorAll('.age')];
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){ els.forEach(e=>e.textContent=e.dataset.to); return; }
+  const t0 = performance.now(), dur = 900;
+  (function step(now){
+    const p = Math.min(1,(now-t0)/dur), e = 1-Math.pow(1-p,3);
+    els.forEach(el=>{ const a=+el.dataset.from, b=+el.dataset.to; el.textContent = Math.round(a+(b-a)*e); });
+    if(p<1) requestAnimationFrame(step);
+  })(t0);
+}
+function reset(keepSetup){
+  S.i=0; S.phase='ask'; S.clues=2; S.picks={}; S.stakes={}; S.results={}; S.animate=false;
+  S.screen = keepSetup ? 'setup' : 'play';
+}
+app.addEventListener('click', e=>{
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const a = b.dataset.act, t = +b.dataset.t;
+  if(a==='count'){ S.n=+b.dataset.n; render(); }
+  else if(a==='rule'){ S.rule=b.dataset.v; render(); }
+  else if(a==='start'){ reset(false); render(); window.scrollTo(0,0); }
+  else if(a==='pick'){ S.picks[k(S.i,t)] = +b.dataset.o; render(); }
+  else if(a==='stake'){ S.stakes[k(S.i,t)] = +b.dataset.s; render(); }
+  else if(a==='clue'){ S.clues++; render(); }
+  else if(a==='lock'){
+    const R = ROUNDS[S.i];
+    S.results[S.i] = Array.from({length:S.n},(_,t)=>
+      score(R, S.stakes[k(S.i,t)]||0, S.picks[k(S.i,t)]===R.correct, S.rule));
+    S.phase='reveal'; S.animate=true; render();
+  }
+  else if(a==='next'){
+    if(S.i === N-1){ S.screen='end'; }
+    else { S.i++; S.phase='ask'; S.clues=2; }
+    render(); window.scrollTo(0,0);
+  }
+  else if(a==='jump'){
+    const r = +b.dataset.r;
+    for(let q=r;q<N;q++){
+      delete S.results[q];
+      for(let t=0;t<4;t++){ delete S.picks[k(q,t)]; delete S.stakes[k(q,t)]; }
+    }
+    S.i=r; S.phase='ask'; S.clues=2; render(); window.scrollTo(0,0);
+  }
+  else if(a==='again'){ reset(false); render(); window.scrollTo(0,0); }
+  else if(a==='home'){ reset(true); render(); window.scrollTo(0,0); }
+});
+app.addEventListener('input', e=>{
+  const i = e.target.dataset && e.target.dataset.name;
+  if(i !== undefined) S.names[+i] = e.target.value;
+});
+render();
+</script>
+</body>
+</html>
