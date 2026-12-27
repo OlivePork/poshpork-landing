@@ -17,6 +17,15 @@ const MAPS_URL = "https://maps.google.com/?q=" + encodeURIComponent(MAP_ADDRESS)
 const GAMES_URL = "/games.html";
 const SUSPECT_URL = "/games.html#suspect";
 
+// The posters in the header, in order. Files live in /public/posters.
+const POSTER_WORDS =
+  "The Food Philosophy Caf\u00E9. Is processed food controlling your willpower? Let\u2019s take it back. A 90-minute tertulia.";
+const POSTERS = [
+  { src: "/posters/cafe-shopper.jpg", alt: `${POSTER_WORDS} A woman eyes the cartoon processed foods hiding among her fresh shopping.` },
+  { src: "/posters/cafe-temptation.jpg", alt: `${POSTER_WORDS} A man eating salad is tempted by a cartoon doughnut, burger, crisps and drink.` },
+  { src: "/posters/cafe-control-room.jpg", alt: `${POSTER_WORDS} Cartoon processed foods run a control room inside a woman\u2019s head.` },
+];
+
 export const metadata = {
   title: "The Food Philosophy Game | Campos, Mallorca",
   description:
@@ -36,9 +45,7 @@ export default function ExperiencesPage() {
         <div style={{
           ...wrap,
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-          gap: "clamp(32px,5vw,56px)",
-          alignItems: "center",
+          gap: "clamp(24px,3.5vw,36px)",
         }}>
           <div>
             <p style={{ ...eyebrow, margin: "0 0 10px" }}>In person &middot; Campos, Mallorca</p>
@@ -62,28 +69,23 @@ export default function ExperiencesPage() {
             </p>
           </div>
 
-          <a
-            href="/posters/food-philosophy-game.jpg"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ display: "block", width: "min(100%, 380px, calc((100svh - 150px) * 0.5625))", justifySelf: "center" }}
-          >
-            <Image
-              src="/posters/food-philosophy-game.jpg"
-              alt="Poster for The Food Philosophy Game: a food tertulia hosted by Colin, Fridays and Sundays at 10:30 am, max 12 people, 15 euro per adult, children free, at El Gran Pati, Campos."
-              width={1080}
-              height={1920}
-              priority
-              sizes="(max-width: 700px) 90vw, 380px"
-              style={{
-                width: "100%",
-                height: "auto",
-                display: "block",
-                border: "1px solid rgba(212,175,55,.45)",
-                boxShadow: "0 18px 40px rgba(0,0,0,.55)",
-              }}
-            />
-          </a>
+          {/* The three posters: side by side on a computer, swipe across on a phone. Tap to enlarge. */}
+          <style>{POSTER_CSS}</style>
+          <div className="xp-posters">
+            {POSTERS.map((p) => (
+              <a key={p.src} href={p.src} target="_blank" rel="noopener noreferrer" className="xp-poster">
+                <Image
+                  src={p.src}
+                  alt={p.alt}
+                  width={1080}
+                  height={1920}
+                  priority
+                  sizes="(max-width: 700px) 62vw, 285px"
+                  style={{ width: "100%", height: "auto", display: "block" }}
+                />
+              </a>
+            ))}
+          </div>
         </div>
       </header>
 
@@ -268,6 +270,18 @@ export default function ExperiencesPage() {
 }
 
 /* ---------- styles ---------- */
+
+const POSTER_CSS = `
+.xp-posters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; min-width: 0; }
+.xp-poster { display: block; border-radius: 8px; overflow: hidden; box-shadow: 0 18px 40px rgba(0,0,0,.55); transition: transform .2s ease; }
+.xp-poster:hover { transform: translateY(-4px); }
+.xp-poster:focus-visible { outline: 3px solid #d4af37; outline-offset: 3px; }
+@media (max-width: 700px) {
+  .xp-posters { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 4px 20px 16px; scroll-padding-left: 20px; }
+  .xp-poster { flex: 0 0 62vw; scroll-snap-align: start; }
+}
+@media (prefers-reduced-motion: reduce) { .xp-poster, .xp-poster:hover { transition: none; transform: none; } }
+`;
 
 const wrap: React.CSSProperties = { maxWidth: "900px", margin: "0 auto" };
 const section: React.CSSProperties = { padding: "clamp(56px,7vw,88px) 20px" };

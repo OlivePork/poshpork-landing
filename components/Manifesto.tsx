@@ -21,7 +21,6 @@ const fellSC = IM_Fell_English_SC({ weight: "400", subsets: ["latin"] });
 type Line = { t: React.ReactNode; k?: "lead" | "gold" | "hook" | "quiet" };
 
 const BLOCKS: Line[][] = [
-  [{ t: "People are sick. Let\u2019s take the pain away.", k: "lead" }],
   [
     { t: "Being healthy at 100 is normal." },
     { t: "Being sick at 80 is not." },
@@ -141,7 +140,10 @@ export default function Manifesto() {
           <div className="mf-clip">
             <div className="mf-paper">
               <img className="mf-ptop" src="/manifesto/parchment-top.webp" alt="" aria-hidden="true" />
-              <div className="mf-pbody" style={{ clipPath: TORN }}>
+              <div className="mf-pbody">
+                {/* The parchment sits behind the words, so the first line can start up by the nail */}
+                <div className="mf-ptex" style={{ clipPath: TORN }} aria-hidden="true" />
+                <div className="mf-ptext">
                 {BLOCKS.map((block, b) => (
                   <div key={b} className="mf-block">
                     {block.map((line) => {
@@ -159,6 +161,7 @@ export default function Manifesto() {
                   </div>
                 ))}
                 <p className="mf-sign">&mdash; Colin</p>
+                </div>
               </div>
             </div>
           </div>
@@ -262,9 +265,11 @@ const CSS = `
 .mf.is-open .mf-paper { opacity: 1; animation: mfSwing 2.6s ease-out .3s; }
 @keyframes mfSwing { 0% { transform: rotate(2.2deg); } 35% { transform: rotate(-1.3deg); } 65% { transform: rotate(.6deg); } 100% { transform: rotate(0); } }
 .mf-ptop { display: block; width: 100%; height: auto; position: relative; z-index: 1; }
-.mf-pbody {
-  position: relative; z-index: 2; margin-top: -30%;
-  padding: 64px clamp(22px,6vw,48px) 54px; text-align: left;
+.mf-pbody { position: relative; z-index: 2; margin-top: -30%; display: flow-root; }
+/* The nail hole ends about 19% of the paper's width down; the words start just below it. */
+.mf-ptext { position: relative; margin-top: -7%; padding: 0 clamp(22px,6vw,48px) 54px; text-align: left; }
+.mf-ptex {
+  position: absolute; inset: 0;
   background: url(/manifesto/parchment-tile.jpg) 0 0 / 480px auto repeat;
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 84px);
           mask-image: linear-gradient(to bottom, transparent 0, #000 84px);
