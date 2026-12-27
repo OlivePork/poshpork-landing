@@ -21,14 +21,11 @@ type Session = {
  *
  * places  the towns to offer, always shown even before a date is open.
  *         news: what to say about a town that has no dates yet.
- * usual   the normal days and times, shown while a town has no dates.
  */
 export default function SessionPicker({
   places,
-  usual,
 }: {
   places: { town: string; news?: string }[];
-  usual: string;
 }) {
   const [sessions, setSessions] = useState<Session[] | null>(null);
   const [chosen, setChosen] = useState<Session | null>(null);
@@ -155,8 +152,8 @@ export default function SessionPicker({
       {place && shown.length === 0 && (
         <div role="status">
           <p style={{ ...muted, opacity: .9, marginBottom: "16px" }}>
-            {place.news ? `${place.news} ` : `Dates for ${town} open here soon. `}
-            Sessions will be on {usual}.
+            {place.news ?? `Dates for ${town} open here soon.`}{" "}
+            Send an email and you will be the first to know.
           </p>
           <a
             href={`mailto:colin@poshpork.com?subject=${encodeURIComponent(`The Food Philosophy Café in ${town}`)}&body=${encodeURIComponent(`Hello Colin,\n\nPlease tell me when I can book for ${town}.\n\nThe day that suits me best: \nHow many of us: `)}`}

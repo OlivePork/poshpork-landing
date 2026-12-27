@@ -8,14 +8,16 @@ import Image from "next/image";
 
 const PRICE = "\u20AC15";        // introductory price, coffee included. Must match the price on the dates in Supabase.
 const FULL_PRICE = "\u20AC20";   // the price once the introductory offer ends
+// The regular Palma mornings. Campos dates are set separately.
 const DAYS = "Wednesday, Saturday and Sunday";
 const TIMES = "10:00 to 11:30";
-const PALMA_NEWS = "The Palma caf\u00E9 will be confirmed by Sunday 3 January.";
+const PALMA_NEWS = `${DAYS}, ${TIMES}, starting Saturday 9 January. You can book now: the caf\u00E9 will be confirmed by Sunday 3 January, and we will email you the address.`;
+const CAMPOS_NEWS = "Campos dates are coming soon.";
 
 type Venue = {
   town: string;
   name: string | null;   // null until the caf\u00E9 is confirmed
-  news?: string;         // shown instead of an address while name is null
+  news?: string;         // what to say while there is no address, or no dates
   street?: string;
   mapAddress?: string;   // what Google Maps searches for. Spanish order: street, number, postcode, town.
   photos?: { src: string; alt: string; caption: string; w: number; h: number }[];
@@ -27,6 +29,7 @@ const VENUES: Venue[] = [
   {
     town: "Campos",
     name: "El Gran Pati",
+    news: CAMPOS_NEWS,
     street: "10 Carrer de Santany\u00ED",
     mapAddress: "Carrer de Santany\u00ED, 10, 07630 Campos, Illes Balears, Espa\u00F1a",
     photos: [
@@ -93,12 +96,12 @@ export default function ExperiencesPage() {
               big ideas. Your shopping trolley is your food philosophy.
             </p>
             <p style={{ fontSize: "17px", lineHeight: 1.6, opacity: .75, maxWidth: "54ch", margin: 0 }}>
-              {DAYS}, {TIMES}, in Campos or Palma. Introductory offer:{" "}
+              Palma: {DAYS}, {TIMES}. Campos: dates coming soon. Introductory offer:{" "}
               <strong style={{ color: "#d4af37" }}>{PRICE} a person</strong>, coffee
               included. The full price is {FULL_PRICE}.
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", marginTop: "22px" }}>
-              <a href="#book" style={goldButton}>Choose Campos or Palma</a>
+              <a href="#book" style={goldButton}>Book your place</a>
               <a href={QUIZ_URL} style={outlineButton}>Try the Food Philosophy Quiz</a>
             </div>
           </div>
@@ -168,10 +171,10 @@ export default function ExperiencesPage() {
           alignItems: "center",
         }}>
           <Image
-            src="/press/colin-marry-table.jpg"
-            alt="Colin Marry at his kitchen table with his laptop"
-            width={900}
-            height={900}
+            src="/press/colin-marry-cafe.jpg"
+            alt="Colin Marry at a long wooden table with a cup of coffee, a projector screen on the wall behind him"
+            width={1200}
+            height={905}
             sizes="(max-width: 700px) 92vw, 426px"
             style={{ width: "100%", height: "auto", display: "block", borderRadius: "8px" }}
           />
@@ -224,14 +227,17 @@ export default function ExperiencesPage() {
             </p>
             <p style={{ ...para, margin: 0 }}>
               Full price {FULL_PRICE}. Children under 16 go free.<br />
-              {DAYS}, {TIMES}.
+              Palma: {DAYS}, {TIMES}.
+            </p>
+            <p style={{ ...para, margin: "10px 0 0" }}>
+              The Palma caf&eacute; will be confirmed by Sunday 3 January, and we will
+              email you the address.
             </p>
           </div>
 
           <div style={{ maxWidth: "520px", marginTop: "10px" }}>
             <SessionPicker
               places={VENUES.map((v) => ({ town: v.town, news: v.news }))}
-              usual={`${DAYS}, ${TIMES}`}
             />
           </div>
         </div>
@@ -289,7 +295,7 @@ export default function ExperiencesPage() {
           <h2 style={h2}>Where</h2>
 
           <p style={{ ...para, maxWidth: "58ch" }}>
-            We meet in two places. Each date tells you which one before you book.
+            We meet in two places. You choose which one when you book.
           </p>
 
           {VENUES.map((v) => (
