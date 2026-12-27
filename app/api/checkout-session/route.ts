@@ -44,7 +44,7 @@ export async function POST(req: Request) {
 
   const { data: session } = await admin
     .from("sessions")
-    .select("id, title, starts_at, adult_price_cents, extra_label, extra_cents, venue_id, status")
+    .select("id, title, starts_at, adult_price_cents, extra_label, extra_cents, venue_id, status, venues(name, town)")
     .eq("id", body.session_id ?? "")
     .eq("status", "open")
     .maybeSingle();
@@ -80,6 +80,10 @@ export async function POST(req: Request) {
     timeZone: "Europe/Madrid",
   });
 
+  // Name the place on the payment page, so nobody turns up in the wrong town.
+  const v = session.venues as unknown as { name: string; town: string | null } | null;
+  const where = v ? [v.name, v.town].filter(Boolean).join(", ") : "";
+
   type LineItem = Stripe.Checkout.SessionCreateParams.LineItem;
   const items: LineItem[] = [
     {
@@ -88,7 +92,7 @@ export async function POST(req: Request) {
         unit_amount: session.adult_price_cents,
         product_data: {
           name: `${session.title} — ${when}`,
-          description: "One adult place. Under 18s free. Includes the film to keep afterwards.",
+          description: `${where ? `${where}. ` : ""}One adult place, coffee included. Under 16s free. Includes the film to keep afterwards.`,
         },
       },
       quantity: adults,

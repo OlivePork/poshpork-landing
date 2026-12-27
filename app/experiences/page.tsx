@@ -6,13 +6,37 @@ import Image from "next/image";
    Change these and the whole page follows.
    Keep them matching the poster. */
 
-const PRICE = "\u20AC15";   // 15 euro per adult
-const VENUE_NAME = "El Gran Pati";
-const VENUE_STREET = "10 Carrer de Santany\u00ED"; // Santanyi with an accent
-const VENUE_TOWN = "Campos, Mallorca";
-// What Google Maps searches for. Spanish order: street, number, postcode, town.
-const MAP_ADDRESS = "Carrer de Santany\u00ED, 10, 07630 Campos, Illes Balears, Espa\u00F1a";
-const MAPS_URL = "https://maps.google.com/?q=" + encodeURIComponent(MAP_ADDRESS);
+const PRICE = "\u20AC20";   // 20 euro per adult, coffee included. Must match the price on the dates in Supabase.
+
+type Venue = {
+  town: string;
+  name: string | null;   // null until the caf\u00E9 is confirmed
+  street?: string;
+  mapAddress?: string;   // what Google Maps searches for. Spanish order: street, number, postcode, town.
+  photos?: { src: string; alt: string; caption: string; w: number; h: number }[];
+};
+
+// Which place each date is at is set on the date itself, in Supabase.
+// This list is only the "Where" section: name, address, map and photos.
+const VENUES: Venue[] = [
+  {
+    town: "Campos",
+    name: "El Gran Pati",
+    street: "10 Carrer de Santany\u00ED",
+    mapAddress: "Carrer de Santany\u00ED, 10, 07630 Campos, Illes Balears, Espa\u00F1a",
+    photos: [
+      { src: "/venue/gran-pati-front.jpg", w: 1600, h: 720, caption: "Number 10, with the pale green shutters",
+        alt: "The front of El Gran Pati, a stone house with pale green shutters at number 10, Carrer de Santany\u00ED, Campos" },
+      { src: "/venue/gran-pati-sign.jpg", w: 800, h: 800, caption: "Look for the sign",
+        alt: "The oval iron sign reading El Gran Pati, Brunch Caf\u00E9" },
+      { src: "/venue/gran-pati-room.jpg", w: 800, h: 800, caption: "The room inside",
+        alt: "Inside: a vaulted room with armchairs and a screen" },
+    ],
+  },
+  // When the Palma caf\u00E9 is confirmed, fill in name, street and mapAddress here.
+  { town: "Palma", name: null },
+];
+const mapsUrl = (address: string) => "https://maps.google.com/?q=" + encodeURIComponent(address);
 // The food games: a static page in /public
 const GAMES_URL = "/games.html";
 const SUSPECT_URL = "/games.html#suspect";
@@ -27,9 +51,9 @@ const POSTERS = [
 ];
 
 export const metadata = {
-  title: "The Food Philosophy Game | Campos, Mallorca",
+  title: "The Food Philosophy Caf\u00E9 | Campos and Palma, Mallorca",
   description:
-    `A food tertulia: coffee, a quiz and big ideas about what we eat. ${VENUE_NAME}, Campos, Mallorca. ${PRICE} an adult, children free.`,
+    `Is processed food controlling your willpower? A 90-minute food tertulia over coffee, in Campos and Palma, Mallorca. ${PRICE} an adult, coffee included. Children go free.`,
 };
 
 export default function ExperiencesPage() {
@@ -48,7 +72,7 @@ export default function ExperiencesPage() {
           gap: "clamp(24px,3.5vw,36px)",
         }}>
           <div>
-            <p style={{ ...eyebrow, margin: "0 0 10px" }}>In person &middot; Campos, Mallorca</p>
+            <p style={{ ...eyebrow, margin: "0 0 10px" }}>In person &middot; Campos and Palma, Mallorca</p>
             <h1 style={{
               fontFamily: "Cinzel, serif",
               fontSize: "clamp(28px,4.2vw,42px)",
@@ -56,16 +80,17 @@ export default function ExperiencesPage() {
               lineHeight: 1.12,
               margin: "0 0 14px",
             }}>
-              The Food Philosophy Game
+              The Food Philosophy Caf&eacute;
             </h1>
             <p style={{ fontSize: "19px", lineHeight: 1.6, opacity: .85, maxWidth: "54ch", margin: "0 0 14px" }}>
               A food tertulia: the Spanish habit of meeting over coffee to talk
               big ideas. Your shopping trolley is your food philosophy.
             </p>
             <p style={{ fontSize: "17px", lineHeight: 1.6, opacity: .75, maxWidth: "54ch", margin: 0 }}>
-              Twenty quiz questions, each worth a year of life. Will your food
-              philosophy get you to 100? Hosted by Colin, former farmer and maker
-              of the documentary <i>Which Food Is Killing You?</i>
+              Is processed food controlling your willpower? Spend 90 minutes
+              around the table finding out how it tempts you, and the simple
+              clues to take back control. Hosted by Colin, former farmer and
+              maker of the documentary <i>Which Food Is Killing You?</i>
             </p>
           </div>
 
@@ -93,14 +118,28 @@ export default function ExperiencesPage() {
       <section id="book" style={{ ...section, background: "#141414" }}>
         <div style={wrap}>
           <p style={eyebrow}>Book a place</p>
-          <h2 style={h2}>Pick a morning</h2>
+          <h2 style={h2}>Pick a place and a date</h2>
 
           <p style={{ ...para, maxWidth: "58ch" }}>
             <strong style={{ color: "#d4af37" }}>
-              {PRICE} an adult. Children go free.
+              {PRICE} an adult, coffee included. Children under 16 go free.
             </strong>{" "}
-            Book in advance: a maximum of twelve people per morning.
+            Some dates are in Campos and some are in Palma. Book in advance: a
+            maximum of twelve people each time.
           </p>
+
+          <div style={{ border: "1px solid rgba(212,175,55,.45)", borderRadius: "8px", padding: "18px 20px", maxWidth: "520px", background: "rgba(212,175,55,.07)" }}>
+            <p style={{ ...para, margin: "0 0 6px", fontSize: "17px" }}>
+              <strong style={{ color: "#d4af37" }}>
+                This will change how you look at food for the rest of your life, or your money back.
+              </strong>
+            </p>
+            <p style={{ ...para, margin: 0, opacity: .85 }}>
+              If it doesn&rsquo;t, tell Colin before you leave or{" "}
+              <a href="mailto:colin@poshpork.com" style={link}>email him</a> within
+              7 days, and you get your full payment back.
+            </p>
+          </div>
 
           <div style={{ maxWidth: "520px", marginTop: "34px" }}>
             <SessionPicker />
@@ -160,68 +199,59 @@ export default function ExperiencesPage() {
         <div style={wrap}>
           <h2 style={h2}>Where</h2>
 
-          <p style={{ ...para, maxWidth: "58ch", fontSize: "18px" }}>
-            <strong>{VENUE_NAME}</strong><br />
-            {VENUE_STREET}<br />
-            {VENUE_TOWN}
-          </p>
-
-          {/* Photos of the venue, so people recognise it when they arrive */}
-          <div style={{ maxWidth: "720px", margin: "24px 0 0", display: "grid", gap: "12px" }}>
-            <figure style={fig}>
-              <Image
-                src="/venue/gran-pati-front.jpg"
-                alt={"The front of El Gran Pati, a stone house with pale green shutters at number 10, Carrer de Santany\u00ED, Campos"}
-                width={1600} height={720}
-                sizes="(max-width: 760px) 92vw, 720px"
-                style={photo}
-              />
-              <figcaption style={cap}>Number 10, with the pale green shutters</figcaption>
-            </figure>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
-              <figure style={fig}>
-                <Image
-                  src="/venue/gran-pati-sign.jpg"
-                  alt={"The oval iron sign reading El Gran Pati, Brunch Caf\u00E9"}
-                  width={800} height={800}
-                  sizes="(max-width: 760px) 46vw, 354px"
-                  style={photo}
-                />
-                <figcaption style={cap}>Look for the sign</figcaption>
-              </figure>
-              <figure style={fig}>
-                <Image
-                  src="/venue/gran-pati-room.jpg"
-                  alt="Inside: a vaulted room with armchairs and the film playing on a screen"
-                  width={800} height={800}
-                  sizes="(max-width: 760px) 46vw, 354px"
-                  style={photo}
-                />
-                <figcaption style={cap}>The room, with the film on screen</figcaption>
-              </figure>
-            </div>
-          </div>
-
-          <div style={{ maxWidth: "720px", margin: "24px 0 16px" }}>
-            <VenueMap
-              query={MAP_ADDRESS}
-              label={`Map showing ${VENUE_NAME} in Campos`}
-            />
-          </div>
-
           <p style={{ ...para, maxWidth: "58ch" }}>
-            <a
-              href={MAPS_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={link}
-            >
-              Open in maps
-            </a>
+            We meet in two places. Each date tells you which one before you book.
           </p>
 
-          <p style={{ ...para, maxWidth: "58ch", opacity: .75, marginTop: "26px" }}>
-            Coming with a group of eight or more, or want a morning to yourselves?
+          {VENUES.map((v) => (
+            <div key={v.town} style={{ maxWidth: "720px", marginTop: "34px", paddingTop: "28px", borderTop: "1px solid rgba(212,175,55,.25)" }}>
+              <h3 style={h3}>{v.town}</h3>
+
+              {v.name ? (
+                <p style={{ ...para, fontSize: "18px" }}>
+                  <strong>{v.name}</strong><br />
+                  {v.street}<br />
+                  {v.town}, Mallorca
+                </p>
+              ) : (
+                <p style={{ ...para, fontSize: "18px", marginBottom: 0 }}>
+                  The caf&eacute; will be announced here when the first {v.town} date opens.
+                </p>
+              )}
+
+              {/* Photos, so people recognise it when they arrive: one wide, then two side by side */}
+              {v.photos && (
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", margin: "24px 0 0" }}>
+                  {v.photos.map((p, n) => (
+                    <figure key={p.src} style={{ ...fig, gridColumn: n === 0 ? "1 / -1" : undefined }}>
+                      <Image
+                        src={p.src} alt={p.alt} width={p.w} height={p.h}
+                        sizes={n === 0 ? "(max-width: 760px) 92vw, 720px" : "(max-width: 760px) 46vw, 354px"}
+                        style={photo}
+                      />
+                      <figcaption style={cap}>{p.caption}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              )}
+
+              {v.mapAddress && (
+                <>
+                  <div style={{ margin: "24px 0 16px" }}>
+                    <VenueMap query={v.mapAddress} label={`Map showing ${v.name} in ${v.town}`} />
+                  </div>
+                  <p style={para}>
+                    <a href={mapsUrl(v.mapAddress)} target="_blank" rel="noopener noreferrer" style={link}>
+                      Open in maps
+                    </a>
+                  </p>
+                </>
+              )}
+            </div>
+          ))}
+
+          <p style={{ ...para, maxWidth: "58ch", opacity: .75, marginTop: "34px" }}>
+            Coming with a group of eight or more, or want a session to yourselves?
             Write to <a href="mailto:colin@poshpork.com" style={link}>colin@poshpork.com</a>{" "}
             and we will arrange one.
           </p>
@@ -302,6 +332,14 @@ const h2: React.CSSProperties = {
   color: "#d4af37",
   lineHeight: 1.2,
   margin: "0 0 22px",
+};
+
+const h3: React.CSSProperties = {
+  fontFamily: "Cinzel, serif",
+  fontSize: "22px",
+  color: "#d4af37",
+  lineHeight: 1.2,
+  margin: "0 0 12px",
 };
 
 const para: React.CSSProperties = {

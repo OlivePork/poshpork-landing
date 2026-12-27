@@ -444,11 +444,16 @@ export async function sendBookingEmail(
 
   const who = [
     `${b.adults} ${b.adults === 1 ? "adult" : "adults"}`,
-    b.children > 0 ? `${b.children} under 18` : null,
+    b.children > 0 ? `${b.children} under 16` : null,
     b.extras > 0 && b.extraLabel ? `${b.extras} × ${b.extraLabel.toLowerCase()}` : null,
   ]
     .filter(Boolean)
     .join(", ");
+
+  // 90 -> "90 minutes", 120 -> "2 hours"
+  const howLong = b.durationMins % 60 === 0
+    ? `${b.durationMins / 60} ${b.durationMins === 60 ? "hour" : "hours"}`
+    : `${b.durationMins} minutes`;
 
   const place = b.address ?? [b.venueName, b.venueTown].filter(Boolean).join(", ");
 
@@ -460,7 +465,7 @@ export async function sendBookingEmail(
     to: email,
     subject: `You're booked — ${day}, ${time}`,
     html: shell({
-      tagline: "Four foods stand trial. Your table is the jury.",
+      tagline: b.title,
       body: `
         <p style="font-size: 16px; line-height: 1.7;">
           <strong>You have a place.</strong> Here is everything you need.
@@ -484,7 +489,7 @@ export async function sendBookingEmail(
           </tr>
           <tr>
             <td style="padding:12px 16px 12px 0; font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:#a67c00; white-space:nowrap; vertical-align:top;">How long</td>
-            <td style="padding:12px 0; font-size:16px;">About ${Math.round(b.durationMins / 60)} hours</td>
+            <td style="padding:12px 0; font-size:16px;">About ${howLong}</td>
           </tr>
         </table>
 
@@ -493,19 +498,20 @@ export async function sendBookingEmail(
         <h2 style="color:#d4af37; font-size:18px; margin:34px 0 12px; font-family:Georgia,serif;">On the day</h2>
 
         <p style="font-size:15px; line-height:1.7;">
-          Come a few minutes early. You will be seated with other people &mdash; that is
-          deliberate, and it is where the whole thing happens.
+          Come a few minutes early and get your coffee, which is included. You will be
+          sharing a table with other people &mdash; that is deliberate, and it is where
+          the whole thing happens.
         </p>
 
         <p style="font-size:15px; line-height:1.7;">
-          <strong>Bring your phone.</strong> There will be a code on the screen; you scan
-          it and you are in. No app, no sign-up, and it takes about a minute.
+          <strong>There is nothing to prepare.</strong> It is a friendly chat about food,
+          not a lecture and not medical advice. Bring your opinions.
         </p>
 
         <p style="font-size:15px; line-height:1.7;">
-          When a question appears during the film, your table answers once &mdash; so you
-          have to talk it through first. At the end everyone votes on each of the four
-          suspects, and the tables are ranked.
+          <strong>Our promise:</strong> this will change how you look at food for the rest
+          of your life, or your money back. If it doesn&rsquo;t, tell me before you leave or
+          reply to this email within 7 days of the event, and I will refund you in full.
         </p>
 
         <h2 style="color:#d4af37; font-size:18px; margin:34px 0 12px; font-family:Georgia,serif;">The film is yours</h2>

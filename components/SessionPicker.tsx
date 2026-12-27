@@ -18,6 +18,7 @@ type Session = {
 export default function SessionPicker() {
   const [sessions, setSessions] = useState<Session[] | null>(null);
   const [chosen, setChosen] = useState<Session | null>(null);
+  const [town, setTown] = useState<string>("");   // "" means every place
   const [adults, setAdults] = useState(2);
   const [children, setChildren] = useState(0);
   const [extras, setExtras] = useState(0);
@@ -78,10 +79,23 @@ export default function SessionPicker() {
     );
   }
 
+  /** The towns that have dates open. The place buttons only appear when there is more than one. */
+  const towns = [...new Set(sessions.map((s) => s.venue_town).filter((t): t is string => !!t))].sort();
+  const shown = town ? sessions.filter((s) => s.venue_town === town) : sessions;
+
+  const pickTown = (t: string) => {
+    setTown(t);
+    // Don't leave a Campos date selected behind a Palma list.
+    if (t && chosen && chosen.venue_town !== t) {
+      setChosen(null);
+      setExtras(0);
+    }
+  };
+
   /** Grouped by month, so the dropdown has headings rather than ninety rows. */
   const months: [string, Session[]][] = (() => {
     const out = new Map<string, Session[]>();
-    for (const s of sessions) {
+    for (const s of shown) {
       const label = new Date(s.starts_at).toLocaleDateString("en-GB", {
         month: "long", year: "numeric", timeZone: "Europe/Madrid",
       });
@@ -90,12 +104,43 @@ export default function SessionPicker() {
     return [...out.entries()];
   })();
 
-  const price = (chosen?.adult_price_cents ?? 500) / 100;
+  const price = (chosen?.adult_price_cents ?? 2000) / 100;
   const extraPrice = (chosen?.extra_cents ?? 700) / 100;
   const total = adults * price + extras * extraPrice;
 
   return (
     <div>
+      {towns.length > 1 && (
+        <div role="group" aria-label="Pick a place" style={{ marginBottom: "22px" }}>
+          <p style={label}>Pick a place</p>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
+            {["", ...towns].map((t) => {
+              const on = town === t;
+              return (
+                <button
+                  key={t || "all"}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => pickTown(t)}
+                  style={{
+                    padding: "12px 20px",
+                    fontFamily: "inherit",
+                    fontSize: "16px",
+                    cursor: "pointer",
+                    borderRadius: "6px",
+                    border: "1px solid rgba(212,175,55,.55)",
+                    color: on ? "#0a0a0a" : "#d4af37",
+                    background: on ? "#d4af37" : "transparent",
+                  }}
+                >
+                  {t || "Both"}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       <p style={label}>Pick a date</p>
 
       {/* A dropdown rather than a list. Ninety dates is a scroll, and it
@@ -125,7 +170,7 @@ export default function SessionPicker() {
           textOverflow: "ellipsis",
         }}
       >
-        <option value="">Choose a morning&hellip;</option>
+        <option value="">Choose a date&hellip;</option>
 
         {months.map(([monthLabel, rows]) => (
           <optgroup key={monthLabel} label={monthLabel}>
@@ -138,10 +183,10 @@ export default function SessionPicker() {
                 hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid",
               });
               const gone = s.seats_left <= 0;
-              // Short on purpose: "Sat 10 Oct · 10:00 · 12 left"
+              // Short on purpose: "Sat 9 Jan · 10:00 · Palma · 12 left"
               return (
                 <option key={s.id} value={s.id} disabled={gone}>
-                  {day} · {time} · {gone ? "full" : `${s.seats_left} left`}
+                  {day} · {time}{s.venue_town ? ` · ${s.venue_town}` : ""} · {gone ? "full" : `${s.seats_left} left`}
                 </option>
               );
             })}
@@ -156,7 +201,19 @@ export default function SessionPicker() {
           padding: "22px 20px",
           background: "rgba(212,175,55,.05)",
         }}>
-          <Counter label="Adults" sub={`€${price.toFixed(0)} each`} value={adults} min={1} max={Math.max(chosen.seats_left, 1)} onChange={setAdults} />
+          {chosen.venue_name && (
+            <p style={{ margin: "0 0 10px", fontSize: "16px", lineHeight: 1.5 }}>
+              <strong style={{ color: "#d4af37" }}>
+                {[chosen.venue_name, chosen.venue_town].filter(Boolean).join(", ")}
+              </strong><br />
+              {new Date(chosen.starts_at).toLocaleString("en-GB", {
+                weekday: "long", day: "numeric", month: "long",
+                hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid",
+              })}
+            </p>
+          )}
+
+          <Counter label="Adults" sub={`€${price.toFixed(0)} each, coffee included`} value={adults} min={1} max={Math.max(chosen.seats_left, 1)} onChange={setAdults} />
           <Counter label="Under 16s" sub="Free" value={children} min={0} max={Math.max(chosen.seats_left - adults, 0)} onChange={setChildren} />
 
           {chosen.extra_cents ? (
