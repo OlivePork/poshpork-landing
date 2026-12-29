@@ -75,26 +75,37 @@ export default function ExperiencesPage() {
         <style>{POSTER_CSS}</style>
         <div className="xp-head" style={wrap}>
           <div>
-            <p style={{ ...eyebrow, margin: "0 0 10px" }}>In person &middot; Campos and Palma, Mallorca</p>
+            <p style={{ ...eyebrow, margin: "0 0 6px" }}>In person &middot; Campos and Palma, Mallorca</p>
             <h1 style={{
               fontFamily: "Cinzel, serif",
-              fontSize: "clamp(28px,4.2vw,42px)",
+              fontSize: "clamp(27px,3.6vw,38px)",
               color: "#d4af37",
               lineHeight: 1.12,
-              margin: "0 0 14px",
+              margin: "0 0 10px",
             }}>
               The Food Philosophy Caf&eacute;
             </h1>
-            <p style={{ fontSize: "19px", lineHeight: 1.6, opacity: .85, maxWidth: "54ch", margin: "0 0 14px" }}>
+            <p style={{ fontSize: "18px", lineHeight: 1.5, opacity: .85, maxWidth: "54ch", margin: 0 }}>
               A food tertulia: the Spanish habit of meeting over coffee to talk
               big ideas. Your shopping trolley is your food philosophy.
             </p>
-            <p style={{ fontSize: "17px", lineHeight: 1.6, opacity: .75, maxWidth: "54ch", margin: 0 }}>
+            {/* Two kinds of guest, side by side */}
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "14px", margin: "20px 0" }}>
+              <div style={{ background: "#262421", borderRadius: "8px", padding: "18px" }}>
+                <p style={{ fontSize: "19px", lineHeight: 1.35, fontWeight: 700, color: "#d4af37", margin: "0 0 8px" }}>Curious about food and health?</p>
+                <p style={{ fontSize: "17px", lineHeight: 1.5, opacity: .9, margin: 0 }}>Come and explore the evidence with people who are curious too.</p>
+              </div>
+              <div style={{ background: "#262421", borderRadius: "8px", padding: "18px" }}>
+                <p style={{ fontSize: "19px", lineHeight: 1.35, fontWeight: 700, color: "#d4af37", margin: "0 0 8px" }}>Overwhelmed by food advice?</p>
+                <p style={{ fontSize: "17px", lineHeight: 1.5, opacity: .9, margin: 0 }}>Colin has spent nearly 20 years learning to explain it simply.</p>
+              </div>
+            </div>
+            <p style={{ fontSize: "16px", lineHeight: 1.5, opacity: .8, maxWidth: "54ch", margin: 0 }}>
               Palma: {DAYS}, {TIMES}. Campos: dates coming soon. Introductory offer:{" "}
               <strong style={{ color: "#d4af37" }}>{PRICE} a person</strong>, coffee
               included. The full price is {FULL_PRICE}.
             </p>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", marginTop: "22px" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", marginTop: "18px" }}>
               <a href="#book" style={goldButton}>Book your place</a>
               <a href={QUIZ_URL} style={outlineButton}>Try the Food Philosophy Quiz</a>
             </div>
@@ -170,20 +181,25 @@ export default function ExperiencesPage() {
           <div>
             <p style={eyebrow}>Your host</p>
             <h2 style={h2}>Colin Marry</h2>
-            <p style={para}>
-              Colin took over his family&rsquo;s farm in Ireland in 2008, after his father
-              died. He has spent almost two decades since then studying food, farming and
-              health, and has a Master&rsquo;s in Agricultural Economics from the
-              University of London.
+            <p style={{ ...para, fontSize: "19px", lineHeight: 1.45, color: "#d4af37" }}>
+              He is a real food and nutrition storyteller.
             </p>
             <p style={para}>
-              In 2018 he launched Olive Pork, from pigs fed on olives and flaxseed. It sold
-              in Ireland, England, Italy, Vietnam, Singapore and Hong Kong.
+              Colin made the animated documentary <i>Which Food Is Killing You?</i> (1 hour
+              23 minutes), and he built{" "}
+              <a href="https://helpthehangry.com" target="_blank" rel="noopener noreferrer" style={link}>
+                Help the Hangry
+              </a>
+              , free food lessons for schools.
             </p>
             <p style={para}>
-              He went on to make the animated documentary <i>Which Food Is Killing You?</i>{" "}
-              and to build Help the Hangry, free food lessons for schools. He is a
-              storyteller, not a doctor.
+              Before that, he launched Olive Pork in 2018, from pigs fed on olives and
+              flaxseed. It sold in Ireland, England, Italy, Vietnam, Singapore and Hong Kong.
+            </p>
+            <p style={para}>
+              It all began on his family&rsquo;s farm in Ireland, which he took over in 2008
+              after his father died. He has a Master&rsquo;s in Agricultural Economics from
+              the University of London.
             </p>
             <p style={{ ...para, margin: 0 }}>
               <a href="https://colinmarry.com" target="_blank" rel="noopener noreferrer" style={link}>
@@ -367,7 +383,7 @@ export default function ExperiencesPage() {
 /* ---------- styles ---------- */
 
 const POSTER_CSS = `
-.xp-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 370px); gap: clamp(28px, 4vw, 52px); align-items: center; }
+.xp-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 370px); gap: clamp(28px, 4vw, 52px); align-items: start; }
 .xp-poster { display: block; border-radius: 8px; overflow: hidden; box-shadow: 0 18px 40px rgba(0,0,0,.55); transition: transform .2s ease; }
 .xp-poster:hover { transform: translateY(-4px); }
 .xp-poster:focus-visible { outline: 3px solid #d4af37; outline-offset: 3px; }
