@@ -12,7 +12,7 @@ const OFFER = `Introductory offer. Full price ${FULL_PRICE}.`;   // shown in the
 // The regular Palma mornings. Campos dates are set separately.
 const DAYS = "Wednesday, Saturday and Sunday";
 const TIMES = "10:00 am to 11:30 am";
-const PALMA_NEWS = `${DAYS}, ${TIMES}, starting Saturday 9 January. You can book now: the caf\u00E9 will be confirmed by Sunday 3 January, and we will email you the address.`;
+const PALMA_NEWS = `${DAYS}, ${TIMES}, starting Saturday 2 January. You can book now, and we will email you the caf\u00E9 location at least the day before your session.`;
 const CAMPOS_NEWS = "Campos dates are coming soon.";
 
 type Venue = {
@@ -50,7 +50,7 @@ const VENUES: Venue[] = [
 
 // What the booking form offers. The first town with open dates is already picked.
 const BOOKING_TOWNS = [
-  { town: "Palma", note: "The caf\u00E9 location will be in your email by Sunday 3 January." },
+  { town: "Palma", note: "We will email you the caf\u00E9 location at least the day before." },
   { town: "Campos" },
 ];
 const mapsUrl = (address: string) => "https://maps.google.com/?q=" + encodeURIComponent(address);
