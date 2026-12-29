@@ -18,7 +18,8 @@ const TZ = "Europe/Madrid";
 const CONTACT = "colin@poshpork.com";
 
 /**
- * One button. The booking form opens right underneath it.
+ * One button. The booking form stays closed until it is pressed,
+ * then opens right underneath it.
  *
  * The first town in `towns` and its next free date are already picked, so most
  * people only type an email and press the pay button.
@@ -26,8 +27,7 @@ const CONTACT = "colin@poshpork.com";
  * towns   in order of preference. note: a short line shown under the date.
  *         A choice of town only appears once more than one has dates open.
  * offer   a few words about the price, such as an introductory offer.
- * main    the button at the top of the page. It also opens on #book (used when
- *         somebody backs out of the payment page) and shows the thank-you.
+ * main    the button at the top of the page. It also shows the thank-you after paying.
  * aside   something to sit next to the button, such as the quiz link.
  */
 export default function BookNow({
@@ -64,7 +64,6 @@ export default function BookNow({
   useEffect(() => {
     if (!main) return;
     if (new URLSearchParams(window.location.search).get("booked") === "1") setBooked(true);
-    if (window.location.hash === "#book") setOpen(true);
   }, [main]);
 
   // Coming back from the payment page with the browser's back button can

@@ -125,7 +125,7 @@ export async function POST(req: Request) {
       extras: String(extras),
     },
     success_url: `${origin}/experiences?booked=1`,
-    cancel_url: `${origin}/experiences#book`,
+    cancel_url: `${origin}/experiences`,
     // A held seat expires in fifteen minutes; give Stripe a little less.
     expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
   });
