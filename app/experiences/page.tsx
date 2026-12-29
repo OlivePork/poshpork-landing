@@ -11,7 +11,7 @@ const FULL_PRICE = "\u20AC20";   // the price once the introductory offer ends
 const OFFER = `Introductory offer. Full price ${FULL_PRICE}.`;   // shown in the booking form. Set to "" when the offer ends.
 // The regular Palma mornings. Campos dates are set separately.
 const DAYS = "Wednesday, Saturday and Sunday";
-const TIMES = "10:00 to 11:30";
+const TIMES = "10:00 am to 11:30 am";
 const PALMA_NEWS = `${DAYS}, ${TIMES}, starting Saturday 9 January. You can book now: the caf\u00E9 will be confirmed by Sunday 3 January, and we will email you the address.`;
 const CAMPOS_NEWS = "Campos dates are coming soon.";
 
@@ -19,6 +19,7 @@ type Venue = {
   town: string;
   name: string | null;   // null until the caf\u00E9 is confirmed
   news?: string;         // what to say while there is no address, or no dates
+  folded?: boolean;      // true tucks the venue behind a button
   street?: string;
   mapAddress?: string;   // what Google Maps searches for. Spanish order: street, number, postcode, town.
   photos?: { src: string; alt: string; caption: string; w: number; h: number }[];
@@ -33,6 +34,7 @@ const VENUES: Venue[] = [
     town: "Campos",
     name: "El Gran Pati",
     news: CAMPOS_NEWS,
+    folded: true,        // remove this line when Campos dates open
     street: "10 Carrer de Santany\u00ED",
     mapAddress: "Carrer de Santany\u00ED, 10, 07630 Campos, Illes Balears, Espa\u00F1a",
     photos: [
@@ -156,11 +158,6 @@ export default function ExperiencesPage() {
               </div>
             ))}
           </div>
-
-          <p style={{ ...para, maxWidth: "60ch", margin: "26px 0 0" }}>
-            Afterwards you get your own copy of the film{" "}
-            <i>Which Food Is Killing You?</i> to watch at home.
-          </p>
         </div>
       </section>
 
@@ -276,52 +273,21 @@ export default function ExperiencesPage() {
             We meet in Palma, with Campos dates coming soon.
           </p>
 
-          {VENUES.map((v) => (
-            <div key={v.town} style={{ maxWidth: "720px", marginTop: "34px", paddingTop: "28px", borderTop: "1px solid rgba(212,175,55,.25)" }}>
-              <h3 style={h3}>{v.town}</h3>
-
-              {v.name ? (
-                <p style={{ ...para, fontSize: "18px" }}>
-                  <strong>{v.name}</strong><br />
-                  {v.street}<br />
-                  {v.town}, Mallorca
-                </p>
-              ) : (
-                <p style={{ ...para, fontSize: "18px", marginBottom: 0 }}>
-                  {v.news}
-                </p>
-              )}
-
-              {/* Photos, so people recognise it when they arrive: one wide, then two side by side */}
-              {v.photos && (
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", margin: "24px 0 0" }}>
-                  {v.photos.map((p, n) => (
-                    <figure key={p.src} style={{ ...fig, gridColumn: n === 0 ? "1 / -1" : undefined }}>
-                      <Image
-                        src={p.src} alt={p.alt} width={p.w} height={p.h}
-                        sizes={n === 0 ? "(max-width: 760px) 92vw, 720px" : "(max-width: 760px) 46vw, 354px"}
-                        style={photo}
-                      />
-                      <figcaption style={cap}>{p.caption}</figcaption>
-                    </figure>
-                  ))}
-                </div>
-              )}
-
-              {v.mapAddress && (
-                <>
-                  <div style={{ margin: "24px 0 16px" }}>
-                    <VenueMap query={v.mapAddress} label={`Map showing ${v.name} in ${v.town}`} />
-                  </div>
-                  <p style={para}>
-                    <a href={mapsUrl(v.mapAddress)} target="_blank" rel="noopener noreferrer" style={link}>
-                      Open in maps
-                    </a>
-                  </p>
-                </>
-              )}
-            </div>
-          ))}
+          <style>{FOLD_CSS}</style>
+          {VENUES.map((v) =>
+            v.folded ? (
+              // Closed until somebody presses it
+              <details key={v.town} className="xp-fold">
+                <summary>{v.town}</summary>
+                <VenueDetails v={v} />
+              </details>
+            ) : (
+              <div key={v.town} style={{ maxWidth: "720px", marginTop: "28px" }}>
+                <h3 style={h3}>{v.town}</h3>
+                <VenueDetails v={v} />
+              </div>
+            )
+          )}
 
           <p style={{ ...para, maxWidth: "58ch", opacity: .75, marginTop: "34px" }}>
             Coming with a group of eight or more, or want a session to yourselves?
@@ -352,6 +318,65 @@ export default function ExperiencesPage() {
     </main>
   );
 }
+
+/* ---------- one venue: address, photos, map ---------- */
+
+function VenueDetails({ v }: { v: Venue }) {
+  return (
+    <>
+      {v.name ? (
+        <p style={{ ...para, fontSize: "18px" }}>
+          <strong>{v.name}</strong><br />
+          {v.street}<br />
+          {v.town}, Mallorca
+        </p>
+      ) : (
+        <p style={{ ...para, fontSize: "18px", marginBottom: 0 }}>
+          {v.news}
+        </p>
+      )}
+
+      {/* Photos, so people recognise it when they arrive: one wide, then two side by side */}
+      {v.photos && (
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", margin: "24px 0 0" }}>
+          {v.photos.map((p, n) => (
+            <figure key={p.src} style={{ ...fig, gridColumn: n === 0 ? "1 / -1" : undefined }}>
+              <Image
+                src={p.src} alt={p.alt} width={p.w} height={p.h}
+                sizes={n === 0 ? "(max-width: 760px) 92vw, 720px" : "(max-width: 760px) 46vw, 354px"}
+                style={photo}
+              />
+              <figcaption style={cap}>{p.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+      )}
+
+      {v.mapAddress && (
+        <>
+          <div style={{ margin: "24px 0 16px" }}>
+            <VenueMap query={v.mapAddress} label={`Map showing ${v.name} in ${v.town}`} />
+          </div>
+          <p style={para}>
+            <a href={mapsUrl(v.mapAddress)} target="_blank" rel="noopener noreferrer" style={link}>
+              Open in maps
+            </a>
+          </p>
+        </>
+      )}
+    </>
+  );
+}
+
+const FOLD_CSS = `
+.xp-fold { max-width: 720px; margin-top: 28px; }
+.xp-fold summary { display: inline-flex; align-items: center; gap: 12px; list-style: none; cursor: pointer; font-family: Cinzel, serif; font-weight: bold; font-size: 15px; color: #d4af37; border: 1px solid rgba(212,175,55,.6); border-radius: 6px; padding: 14px 24px; }
+.xp-fold summary::-webkit-details-marker { display: none; }
+.xp-fold summary::after { content: "+"; font-size: 20px; line-height: 1; }
+.xp-fold[open] summary::after { content: "\\2212"; }
+.xp-fold[open] summary { margin-bottom: 22px; }
+.xp-fold summary:focus-visible { outline: 3px solid #d4af37; outline-offset: 3px; }
+`;
 
 /* ---------- styles ---------- */
 

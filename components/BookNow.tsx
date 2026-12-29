@@ -188,7 +188,7 @@ export default function BookNow({
             </select>
             {place.note && <p className="bn-small">{place.note}</p>}
 
-            <Counter label="Adults" sub={[`€${money(price)} each, one coffee included.`, offer].filter(Boolean).join(" ")} value={nAdults}
+            <Counter label="Adults" sub={[`€${money(price)} each.`, offer].filter(Boolean).join(" ")} value={nAdults}
               min={1} max={seats} onChange={setAdults} />
             <Counter label="Under 16s" sub="Free" value={nChildren}
               min={0} max={seats - nAdults} onChange={setChildren} />
@@ -196,6 +196,11 @@ export default function BookNow({
               <Counter label={chosen.extra_label ?? "Extra"} sub={`€${money(extraPrice)} each, optional`}
                 value={nExtras} min={0} max={nAdults + nChildren} onChange={setExtras} />
             ) : null}
+
+            <p className="bn-incl">
+              <strong>Included:</strong> one coffee per adult, and a free copy of the documentary{" "}
+              <i>Which Food Is Killing You?</i> to watch at home.
+            </p>
 
             <label className="bn-label" htmlFor={`${formId}-email`}>Your email</label>
             <input
@@ -257,10 +262,14 @@ const day = (s: Session, size: "long" | "short") =>
     .toLocaleDateString("en-GB", { weekday: size, day: "numeric", month: size, timeZone: TZ })
     .replace(",", "");
 
-/** "10:00 to 11:30" */
+/** "10:00 am to 11:30 am" */
 const hours = (s: Session) => {
-  const at = (ms: number) =>
-    new Date(ms).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: TZ });
+  const at = (ms: number) => {
+    const [h, m] = new Date(ms)
+      .toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: TZ })
+      .split(":");
+    return `${Number(h) % 12 || 12}:${m} ${Number(h) < 12 ? "am" : "pm"}`;
+  };
   const start = new Date(s.starts_at).getTime();
   return `${at(start)} to ${at(start + (s.duration_mins ?? 90) * 60000)}`;
 };
@@ -288,7 +297,7 @@ const CSS = `
 .bn-small { font-size: 14px; line-height: 1.5; color: #c4bdaf; margin: 10px 0 0; }
 .bn-small a { color: #d4af37; }
 .bn-count { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0 0; }
-.bn-count + .bn-label { margin-top: 18px; }
+.bn-incl { margin: 18px 0; padding: 12px 14px; font-size: 15px; line-height: 1.5; border-radius: 6px; background: rgba(212,175,55,.12); }
 .bn-count p { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.4; }
 .bn-count p span { display: block; font-size: 14px; font-weight: 400; color: #c4bdaf; }
 .bn-count div { display: flex; align-items: center; gap: 10px; }
