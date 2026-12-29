@@ -1,4 +1,4 @@
-import SessionPicker from "@/components/SessionPicker";
+import BookNow from "@/components/BookNow";
 import VenueMap from "@/components/VenueMap";
 import Image from "next/image";
 
@@ -26,6 +26,8 @@ type Venue = {
 // Which place each date is at is set on the date itself, in Supabase.
 // This list is only the "Where" section: name, address, map and photos.
 const VENUES: Venue[] = [
+  // When the Palma caf\u00E9 is confirmed, fill in name, street and mapAddress here.
+  { town: "Palma", name: null, news: PALMA_NEWS },
   {
     town: "Campos",
     name: "El Gran Pati",
@@ -41,8 +43,12 @@ const VENUES: Venue[] = [
         alt: "Inside: a vaulted room with armchairs and a screen" },
     ],
   },
-  // When the Palma caf\u00E9 is confirmed, fill in name, street and mapAddress here.
-  { town: "Palma", name: null, news: PALMA_NEWS },
+];
+
+// What the booking form offers. The first town with open dates is already picked.
+const BOOKING_TOWNS = [
+  { town: "Palma", note: "Caf\u00E9 confirmed by Sunday 3 January. We will email you the address." },
+  { town: "Campos" },
 ];
 const mapsUrl = (address: string) => "https://maps.google.com/?q=" + encodeURIComponent(address);
 // The food games: a static page in /public
@@ -105,10 +111,11 @@ export default function ExperiencesPage() {
               <strong style={{ color: "#d4af37" }}>{PRICE} a person</strong>, coffee
               included. The full price is {FULL_PRICE}.
             </p>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", marginTop: "18px" }}>
-              <a href="#book" style={goldButton}>Book your place</a>
-              <a href={QUIZ_URL} style={outlineButton}>Try the Food Philosophy Quiz</a>
-            </div>
+            <BookNow
+              main
+              towns={BOOKING_TOWNS}
+              aside={<a href={QUIZ_URL} style={outlineButton}>Try the Food Philosophy Quiz</a>}
+            />
           </div>
 
           {/* The poster: beside the text on a computer, under it on a phone. Tap to enlarge. */}
@@ -210,41 +217,11 @@ export default function ExperiencesPage() {
         </div>
       </section>
 
-      {/* BOOK */}
-      <section id="book" style={section}>
+      {/* BOOK, for anyone who has read this far. Opens under the button, like the one at the top. */}
+      <section style={section}>
         <div style={wrap}>
-          <h2 style={h2}>Come along and have a chat</h2>
-          <p style={{ ...para, fontSize: "19px", maxWidth: "54ch" }}>
-            I&rsquo;m confident you will never see food the same way again. And if you
-            don&rsquo;t feel that&rsquo;s true, you get your money back.
-          </p>
-          <p style={{ ...para, maxWidth: "58ch", opacity: .8 }}>
-            Just tell me before you leave, or{" "}
-            <a href="mailto:colin@poshpork.com" style={link}>email me</a> within 7 days.
-            <br />&mdash; Colin
-          </p>
-
-          <div style={{ maxWidth: "520px", margin: "30px 0 0", padding: "20px 0", borderTop: "1px solid rgba(212,175,55,.25)" }}>
-            <p style={{ margin: "0 0 4px", color: "#d4af37", fontSize: "15px", fontWeight: 700 }}>Introductory offer</p>
-            <p style={{ margin: "0 0 10px", lineHeight: 1.2 }}>
-              <span style={{ fontFamily: "Cinzel, serif", fontSize: "38px", color: "#d4af37" }}>{PRICE}</span>{" "}
-              <span style={{ fontSize: "18px" }}>a person, coffee included</span>
-            </p>
-            <p style={{ ...para, margin: 0 }}>
-              Full price {FULL_PRICE}. Children under 16 go free.<br />
-              Palma: {DAYS}, {TIMES}.
-            </p>
-            <p style={{ ...para, margin: "10px 0 0" }}>
-              The Palma caf&eacute; will be confirmed by Sunday 3 January, and we will
-              email you the address.
-            </p>
-          </div>
-
-          <div style={{ maxWidth: "520px", marginTop: "10px" }}>
-            <SessionPicker
-              places={VENUES.map((v) => ({ town: v.town, news: v.news }))}
-            />
-          </div>
+          <h2 style={{ ...h2, marginBottom: 0 }}>Come along and have a chat</h2>
+          <BookNow towns={BOOKING_TOWNS} />
         </div>
       </section>
 
@@ -300,7 +277,7 @@ export default function ExperiencesPage() {
           <h2 style={h2}>Where</h2>
 
           <p style={{ ...para, maxWidth: "58ch" }}>
-            We meet in two places. You choose which one when you book.
+            We meet in Palma, with Campos dates coming soon.
           </p>
 
           {VENUES.map((v) => (
