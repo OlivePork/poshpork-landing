@@ -52,8 +52,8 @@ const SUSPECT_URL = "/games.html#suspect";
 
 // The poster in the header. The file lives in /public/posters.
 const POSTER = {
-  src: "/posters/can-colin-convince-you.jpg",
-  alt: "The Food Philosophy Caf\u00E9. Can Colin convince you food philosophy can get him to 100, disease-free? A 90-minute tertulia. Colin sits at a caf\u00E9 table with a cup of coffee, under a projector screen.",
+  src: "/posters/food-philosophy-cafe-digital-quiz.jpg",
+  alt: "The Food Philosophy Caf\u00E9. Can Colin convince you food philosophy can get him to 100, disease-free? A 90-minute tertulia with digital quiz questions to test your food philosophy. Colin leans back with a coffee, smiling, one arm along the empty chair beside him.",
 };
 
 export const metadata = {
