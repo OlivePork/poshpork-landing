@@ -25,6 +25,7 @@ const CONTACT = "colin@poshpork.com";
  *
  * towns   in order of preference. note: a short line shown under the date.
  *         A choice of town only appears once more than one has dates open.
+ * offer   a few words about the price, such as an introductory offer.
  * main    the button at the top of the page. It also opens on #book (used when
  *         somebody backs out of the payment page) and shows the thank-you.
  * aside   something to sit next to the button, such as the quiz link.
@@ -32,9 +33,11 @@ const CONTACT = "colin@poshpork.com";
 export default function BookNow({
   towns,
   main = false,
+  offer,
   aside,
 }: {
   towns: { town: string; note?: string }[];
+  offer?: string;
   main?: boolean;
   aside?: React.ReactNode;
 }) {
@@ -185,7 +188,7 @@ export default function BookNow({
             </select>
             {place.note && <p className="bn-small">{place.note}</p>}
 
-            <Counter label="Adults" sub={`€${money(price)} each, one coffee included`} value={nAdults}
+            <Counter label="Adults" sub={[`€${money(price)} each, one coffee included.`, offer].filter(Boolean).join(" ")} value={nAdults}
               min={1} max={seats} onChange={setAdults} />
             <Counter label="Under 16s" sub="Free" value={nChildren}
               min={0} max={seats - nAdults} onChange={setChildren} />

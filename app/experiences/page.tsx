@@ -8,6 +8,7 @@ import Image from "next/image";
 
 const PRICE = "\u20AC15";        // introductory price, coffee included. Must match the price on the dates in Supabase.
 const FULL_PRICE = "\u20AC20";   // the price once the introductory offer ends
+const OFFER = `Introductory offer. Full price ${FULL_PRICE}.`;   // shown in the booking form. Set to "" when the offer ends.
 // The regular Palma mornings. Campos dates are set separately.
 const DAYS = "Wednesday, Saturday and Sunday";
 const TIMES = "10:00 to 11:30";
@@ -47,7 +48,7 @@ const VENUES: Venue[] = [
 
 // What the booking form offers. The first town with open dates is already picked.
 const BOOKING_TOWNS = [
-  { town: "Palma", note: "Caf\u00E9 confirmed by Sunday 3 January. We will email you the address." },
+  { town: "Palma", note: "The caf\u00E9 location will be in your email by Sunday 3 January." },
   { town: "Campos" },
 ];
 const mapsUrl = (address: string) => "https://maps.google.com/?q=" + encodeURIComponent(address);
@@ -81,7 +82,6 @@ export default function ExperiencesPage() {
         <style>{POSTER_CSS}</style>
         <div className="xp-head" style={wrap}>
           <div>
-            <p style={{ ...eyebrow, margin: "0 0 6px" }}>In person &middot; Campos and Palma, Mallorca</p>
             <h1 style={{
               fontFamily: "Cinzel, serif",
               fontSize: "clamp(27px,3.6vw,38px)",
@@ -96,7 +96,7 @@ export default function ExperiencesPage() {
               big ideas. Your shopping trolley is your food philosophy.
             </p>
             {/* Two kinds of guest, side by side */}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "14px", margin: "20px 0" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "14px", margin: "20px 0 0" }}>
               <div style={{ background: "#262421", borderRadius: "8px", padding: "18px" }}>
                 <p style={{ fontSize: "19px", lineHeight: 1.35, fontWeight: 700, color: "#d4af37", margin: "0 0 8px" }}>Curious about food and health?</p>
                 <p style={{ fontSize: "17px", lineHeight: 1.5, opacity: .9, margin: 0 }}>Come and explore the evidence with people who are curious too.</p>
@@ -106,14 +106,10 @@ export default function ExperiencesPage() {
                 <p style={{ fontSize: "17px", lineHeight: 1.5, opacity: .9, margin: 0 }}>Colin has spent nearly 20 years learning to explain it simply.</p>
               </div>
             </div>
-            <p style={{ fontSize: "16px", lineHeight: 1.5, opacity: .8, maxWidth: "54ch", margin: 0 }}>
-              Palma: {DAYS}, {TIMES}. Campos: dates coming soon. Introductory offer:{" "}
-              <strong style={{ color: "#d4af37" }}>{PRICE} a person</strong>, coffee
-              included. The full price is {FULL_PRICE}.
-            </p>
             <BookNow
               main
               towns={BOOKING_TOWNS}
+              offer={OFFER}
               aside={<a href={QUIZ_URL} style={outlineButton}>Try the Food Philosophy Quiz</a>}
             />
           </div>
@@ -221,7 +217,7 @@ export default function ExperiencesPage() {
       <section style={section}>
         <div style={wrap}>
           <h2 style={{ ...h2, marginBottom: 0 }}>Come along and have a chat</h2>
-          <BookNow towns={BOOKING_TOWNS} />
+          <BookNow towns={BOOKING_TOWNS} offer={OFFER} />
         </div>
       </section>
 
