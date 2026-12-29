@@ -1,62 +1,23 @@
 import BookNow from "@/components/BookNow";
-import VenueMap from "@/components/VenueMap";
 import Image from "next/image";
 
 /* ---------- the facts, in one place ----------
-   Change these and the whole page follows.
-   Keep them matching the poster. */
+   Dates, times, places and prices live in Supabase, and the booking form
+   reads them from there. PRICE is only for search results, so keep it matching. */
 
-const PRICE = "\u20AC15";        // introductory price, coffee included. Must match the price on the dates in Supabase.
+const PRICE = "\u20AC15";        // introductory price
 const FULL_PRICE = "\u20AC20";   // the price once the introductory offer ends
 const OFFER = `Introductory offer. Full price ${FULL_PRICE}.`;   // shown in the booking form. Set to "" when the offer ends.
-// The regular Palma mornings. Campos dates are set separately.
-const DAYS = "Wednesday, Saturday and Sunday";
-const TIMES = "10:00 am to 11:30 am";
-const PALMA_NEWS = `${DAYS}, ${TIMES}, starting Saturday 2 January. You can book now, and we will email you the caf\u00E9 location at least the day before your session.`;
-const CAMPOS_NEWS = "Campos dates are coming soon.";
-
-type Venue = {
-  town: string;
-  name: string | null;   // null until the caf\u00E9 is confirmed
-  news?: string;         // what to say while there is no address, or no dates
-  folded?: boolean;      // true tucks the venue behind a button
-  street?: string;
-  mapAddress?: string;   // what Google Maps searches for. Spanish order: street, number, postcode, town.
-  photos?: { src: string; alt: string; caption: string; w: number; h: number }[];
-};
-
-// Which place each date is at is set on the date itself, in Supabase.
-// This list is only the "Where" section: name, address, map and photos.
-const VENUES: Venue[] = [
-  // When the Palma caf\u00E9 is confirmed, fill in name, street and mapAddress here.
-  { town: "Palma", name: null, news: PALMA_NEWS },
-  {
-    town: "Campos",
-    name: "El Gran Pati",
-    news: CAMPOS_NEWS,
-    folded: true,        // remove this line when Campos dates open
-    street: "10 Carrer de Santany\u00ED",
-    mapAddress: "Carrer de Santany\u00ED, 10, 07630 Campos, Illes Balears, Espa\u00F1a",
-    photos: [
-      { src: "/venue/gran-pati-front.jpg", w: 1600, h: 720, caption: "Number 10, with the pale green shutters",
-        alt: "The front of El Gran Pati, a stone house with pale green shutters at number 10, Carrer de Santany\u00ED, Campos" },
-      { src: "/venue/gran-pati-sign.jpg", w: 800, h: 800, caption: "Look for the sign",
-        alt: "The oval iron sign reading El Gran Pati, Brunch Caf\u00E9" },
-      { src: "/venue/gran-pati-room.jpg", w: 800, h: 800, caption: "The room inside",
-        alt: "Inside: a vaulted room with armchairs and a screen" },
-    ],
-  },
-];
 
 // What the booking form offers. The first town with open dates is already picked.
+// Campos appears by itself as soon as it has a date open in Supabase.
 const BOOKING_TOWNS = [
   { town: "Palma", note: "We will email you the caf\u00E9 location at least the day before." },
   { town: "Campos" },
 ];
-const mapsUrl = (address: string) => "https://maps.google.com/?q=" + encodeURIComponent(address);
-// The food games: a static page in /public
-const GAMES_URL = "/games.html";
+
 const QUIZ_URL = "/food-philosophy-quiz.html";
+const GAMES_URL = "/games.html";
 const SUSPECT_URL = "/games.html#suspect";
 
 // The poster in the header. The file lives in /public/posters.
@@ -65,407 +26,196 @@ const POSTER = {
   alt: "The Food Philosophy Caf\u00E9. Can Colin convince you food philosophy can get him to 100, disease-free? A 90-minute tertulia with digital quiz questions to test your food philosophy. Colin leans back with a coffee, smiling, one arm along the empty chair beside him.",
 };
 
+const HAPPENS = [
+  ["Small groups", "Twelve people at most, talking it through over coffee."],
+  ["Quiz-style questions", "To debate and settle together. No nutrition knowledge needed."],
+  ["Digital clues", "Short clues on screen that show you the evidence."],
+];
+
 export const metadata = {
-  title: "The Food Philosophy Caf\u00E9 | Campos and Palma, Mallorca",
+  title: "The Food Philosophy Caf\u00E9 | Palma, Mallorca",
   description:
-    `Is processed food controlling your willpower? A 90-minute food tertulia over coffee, in Campos and Palma, Mallorca. Introductory price ${PRICE} an adult, coffee included. Children under 16 go free.`,
+    `Is processed food controlling your willpower? A 90-minute food tertulia over coffee in Palma, Mallorca. Introductory price ${PRICE} an adult, coffee included. Children under 16 go free.`,
 };
 
 export default function ExperiencesPage() {
   return (
-    <main style={{ background: "#0f0f0f", color: "#e8e2d5", minHeight: "100vh" }}>
+    <main className="xp">
+      <style>{CSS}</style>
 
-      {/* HEADER */}
-      <header style={{
-        background: "#1a1a1a",
-        padding: "clamp(20px,3vw,36px) 20px clamp(28px,4vw,44px)",
-        borderBottom: "1px solid rgba(212,175,55,.25)",
-      }}>
-        <style>{POSTER_CSS}</style>
-        <div className="xp-head" style={wrap}>
-          <div>
-            <h1 style={{
-              fontFamily: "Cinzel, serif",
-              fontSize: "clamp(27px,3.6vw,38px)",
-              color: "#d4af37",
-              lineHeight: 1.12,
-              margin: "0 0 10px",
-            }}>
-              The Food Philosophy Caf&eacute;
-            </h1>
-            <p style={{ fontSize: "18px", lineHeight: 1.5, opacity: .85, maxWidth: "54ch", margin: 0 }}>
+      {/* TOP: the invitation, the booking and what happens, beside the poster */}
+      <header className="xp-band xp-top">
+        <div className="xp-wrap xp-head">
+          <div className="xp-intro">
+            <h1>The Food Philosophy Caf&eacute;</h1>
+            <p className="xp-lead">
               A food tertulia: the Spanish habit of meeting over coffee to talk
               big ideas. Your shopping trolley is your food philosophy.
             </p>
+
             {/* Two kinds of guest, side by side */}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "14px", margin: "20px 0 0" }}>
-              <div style={{ background: "#262421", borderRadius: "8px", padding: "18px" }}>
-                <p style={{ fontSize: "19px", lineHeight: 1.35, fontWeight: 700, color: "#d4af37", margin: "0 0 8px" }}>Curious about food and health?</p>
-                <p style={{ fontSize: "17px", lineHeight: 1.5, opacity: .9, margin: 0 }}>Come and explore the evidence with people who are curious too.</p>
+            <div className="xp-guests">
+              <div>
+                <p className="xp-q">Curious about food and health?</p>
+                <p>Come and explore the evidence with people who are curious too.</p>
               </div>
-              <div style={{ background: "#262421", borderRadius: "8px", padding: "18px" }}>
-                <p style={{ fontSize: "19px", lineHeight: 1.35, fontWeight: 700, color: "#d4af37", margin: "0 0 8px" }}>Overwhelmed by food advice?</p>
-                <p style={{ fontSize: "17px", lineHeight: 1.5, opacity: .9, margin: 0 }}>Colin has spent nearly 20 years learning to explain it simply.</p>
+              <div>
+                <p className="xp-q">Overwhelmed by food advice?</p>
+                <p>Colin has spent nearly 20 years learning to explain it simply.</p>
               </div>
             </div>
+
             <BookNow
               main
               towns={BOOKING_TOWNS}
               offer={OFFER}
-              aside={<a href={QUIZ_URL} style={outlineButton}>Try the Food Philosophy Quiz</a>}
+              aside={<a href={QUIZ_URL} className="xp-outline">Try the Food Philosophy Quiz</a>}
             />
           </div>
 
-          {/* The poster: beside the text on a computer, under it on a phone. Tap to enlarge. */}
+          {/* The poster: beside the text on a computer, under the button on a phone. Tap to enlarge. */}
           <a href={POSTER.src} target="_blank" rel="noopener noreferrer" className="xp-poster">
-            <Image
-              src={POSTER.src}
-              alt={POSTER.alt}
-              width={1080}
-              height={1920}
-              priority
-              sizes="(max-width: 700px) 78vw, 370px"
-              style={{ width: "100%", height: "auto", display: "block" }}
-            />
+            <Image src={POSTER.src} alt={POSTER.alt} width={1080} height={1920} priority
+              sizes="(max-width: 700px) 78vw, 370px" />
           </a>
+
+          <div className="xp-happens">
+            <h2>Is processed food controlling your willpower?</h2>
+            <p>
+              We talk about how processed food can affect your mood today and your health in
+              the years ahead: the evidence, how to spot the tricks, and how to regain your
+              nutritional wisdom. The hope is that it helps you avoid disease later on.
+            </p>
+            <ul>
+              {HAPPENS.map(([t, d]) => (
+                <li key={t}><strong>{t}.</strong> {d}</li>
+              ))}
+            </ul>
+          </div>
         </div>
       </header>
 
-      {/* WHAT IT'S LIKE */}
-      <section style={section}>
-        <div style={wrap}>
-          <p style={eyebrow}>What happens on the morning</p>
-          <h2 style={h2}>Is processed food controlling your willpower?</h2>
-          <p style={{ ...para, fontSize: "18px", maxWidth: "60ch" }}>
-            This is a conversation about how processed food can affect your mood today,
-            and your health in the medium and long term.
-          </p>
-          <p style={{ ...para, fontSize: "18px", maxWidth: "60ch" }}>
-            We look at evidence-based clues about how it works, how to spot the tricks,
-            and how to regain your nutritional wisdom: your body&rsquo;s own sense of what
-            it needs. The hope is that it helps you avoid disease later on.
-          </p>
-
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: "16px", marginTop: "30px" }}>
-            {[
-              ["Small groups", "Twelve people at most. You talk it through in small groups over coffee, then share it with the room."],
-              ["Quiz-style questions", "Questions to debate and settle together. You don\u2019t need to know anything about nutrition."],
-              ["Digital clues", "Short clues on screen guide the conversation and show you the evidence."],
-            ].map(([t, d]) => (
-              <div key={t} style={{ background: "#1a1a1a", borderRadius: "8px", padding: "22px 20px" }}>
-                <h3 style={{ ...h3, fontSize: "18px" }}>{t}</h3>
-                <p style={{ ...para, margin: 0 }}>{d}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* YOUR HOST */}
-      <section style={{ ...section, background: "#141414" }}>
-        <div style={{
-          ...wrap,
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(270px, 1fr))",
-          gap: "clamp(28px,4vw,48px)",
-          alignItems: "center",
-        }}>
+      {/* YOUR HOST, with a second chance to book */}
+      <section className="xp-band">
+        <div className="xp-wrap xp-two">
           <Image
             src="/press/colin-marry-cafe.jpg"
             alt="Colin Marry at a long wooden table with a cup of coffee, a projector screen on the wall behind him"
             width={1200}
             height={905}
-            sizes="(max-width: 700px) 92vw, 426px"
-            style={{ width: "100%", height: "auto", display: "block", borderRadius: "8px" }}
+            sizes="(max-width: 700px) 92vw, 430px"
           />
           <div>
-            <p style={eyebrow}>Your host</p>
-            <h2 style={h2}>Colin Marry</h2>
-            <p style={{ ...para, fontSize: "19px", lineHeight: 1.45, color: "#d4af37" }}>
-              He is a real food and nutrition storyteller.
-            </p>
-            <p style={para}>
+            <h2>Your host, Colin Marry</h2>
+            <p className="xp-tag">He is a real food and nutrition storyteller.</p>
+            <p>
               Colin made the animated documentary <i>Which Food Is Killing You?</i> (1 hour
               23 minutes), and he built{" "}
-              <a href="https://helpthehangry.com" target="_blank" rel="noopener noreferrer" style={link}>
-                Help the Hangry
-              </a>
-              , free food lessons for schools.
+              <a href="https://helpthehangry.com" target="_blank" rel="noopener noreferrer">Help the Hangry</a>,
+              free food lessons for schools.
             </p>
-            <p style={para}>
+            <p>
               Before that, he launched Olive Pork in 2018, from pigs fed on olives and
               flaxseed. It sold in Ireland, England, Italy, Vietnam, Singapore and Hong Kong.
             </p>
-            <p style={para}>
+            <p>
               It all began on his family&rsquo;s farm in Ireland, which he took over in 2008
               after his father died. He has a Master&rsquo;s in Agricultural Economics from
-              the University of London.
+              the University of London.{" "}
+              <a href="https://colinmarry.com" target="_blank" rel="noopener noreferrer">More about Colin</a>
             </p>
-            <p style={{ ...para, margin: 0 }}>
-              <a href="https://colinmarry.com" target="_blank" rel="noopener noreferrer" style={link}>
-                More about Colin
-              </a>
-            </p>
+            <BookNow towns={BOOKING_TOWNS} offer={OFFER} />
           </div>
         </div>
       </section>
 
-      {/* BOOK, for anyone who has read this far. Opens under the button, like the one at the top. */}
-      <section style={section}>
-        <div style={wrap}>
-          <h2 style={{ ...h2, marginBottom: 0 }}>Come along and have a chat</h2>
-          <BookNow towns={BOOKING_TOWNS} offer={OFFER} />
-        </div>
-      </section>
-
-      {/* GAMES */}
-      <section style={{ ...section, background: "#17120c", borderTop: "1px solid rgba(212,175,55,.2)" }}>
-        <div style={{
-          ...wrap,
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-          gap: "clamp(28px,4vw,48px)",
-          alignItems: "center",
-        }}>
-          <a href={SUSPECT_URL} style={{ display: "block" }}>
+      {/* THE QUIZ AND GAMES */}
+      <section className="xp-band xp-warm">
+        <div className="xp-wrap xp-two xp-mid">
+          <div>
+            <h2>What&rsquo;s your food philosophy?</h2>
+            <p>
+              Try the quiz before you come: twenty questions, each with the reason behind
+              the answer. Or play the twelve short games from the film, starting with the
+              four food suspects.
+            </p>
+            <div className="xp-buttons">
+              <a href={QUIZ_URL} className="xp-outline">Take the quiz</a>
+              <a href={GAMES_URL} className="xp-outline">Play the games</a>
+            </div>
+          </div>
+          <a href={SUSPECT_URL}>
             <Image
               src="/og-suspects.jpg"
               alt="The four food suspects in a line-up: Mr Carbohydrates, Mr Vegetable Oils, Lady Posh Pork and the Bliss Brothers"
               width={1200}
               height={630}
               sizes="(max-width: 700px) 92vw, 430px"
-              style={{
-                width: "100%",
-                height: "auto",
-                display: "block",
-                borderRadius: "8px",
-                border: "1px solid rgba(212,175,55,.4)",
-              }}
             />
           </a>
-
-          <div>
-            <p style={eyebrow}>Try it before you come</p>
-            <h2 style={h2}>What&rsquo;s your food philosophy?</h2>
-            <p style={{ ...para, maxWidth: "50ch" }}>
-              Take the Food Philosophy Quiz: twenty questions, each with the answer and
-              the reason behind it. Play it alone, or argue it out as a family.
-            </p>
-            <p style={{ ...para, maxWidth: "50ch" }}>
-              There are also twelve short games from the film. Start by putting the four
-              food suspects on trial.
-            </p>
-
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", marginTop: "22px" }}>
-              <a href={QUIZ_URL} style={goldButton}>Take the quiz</a>
-              <a href={GAMES_URL} style={outlineButton}>Play the twelve games</a>
-            </div>
-          </div>
         </div>
       </section>
 
-      {/* WHERE */}
-      <section style={section}>
-        <div style={wrap}>
-          <h2 style={h2}>Where</h2>
-
-          <p style={{ ...para, maxWidth: "58ch" }}>
-            We meet in Palma, with Campos dates coming soon.
+      {/* SMALL PRINT */}
+      <section className="xp-band xp-small">
+        <div className="xp-wrap">
+          <p>
+            We meet in Palma, Mallorca. Coming with a group of eight or more, or want a session
+            to yourselves? Write to <a href="mailto:colin@poshpork.com">colin@poshpork.com</a>.
           </p>
-
-          <style>{FOLD_CSS}</style>
-          {VENUES.map((v) =>
-            v.folded ? (
-              // Closed until somebody presses it
-              <details key={v.town} className="xp-fold">
-                <summary>{v.town}</summary>
-                <VenueDetails v={v} />
-              </details>
-            ) : (
-              <div key={v.town} style={{ maxWidth: "720px", marginTop: "28px" }}>
-                <h3 style={h3}>{v.town}</h3>
-                <VenueDetails v={v} />
-              </div>
-            )
-          )}
-
-          <p style={{ ...para, maxWidth: "58ch", opacity: .75, marginTop: "34px" }}>
-            Coming with a group of eight or more, or want a session to yourselves?
-            Write to <a href="mailto:colin@poshpork.com" style={link}>colin@poshpork.com</a>{" "}
-            and we will arrange one.
+          <p>
+            The caf&eacute; and the film are entertainment and education. They are not medical
+            advice, and nothing in them should replace a conversation with a doctor. Every claim
+            the film makes is published with its source at{" "}
+            <a href="/evidence">poshpork.com/evidence</a>.
           </p>
         </div>
       </section>
-
-      {/* FOOT */}
-      <section style={{ ...section, background: "#141414", paddingBottom: "clamp(72px,10vw,120px)" }}>
-        <div style={wrap}>
-          <div style={{
-            borderLeft: "2px solid rgba(212,175,55,.4)",
-            paddingLeft: "22px",
-            maxWidth: "58ch",
-          }}>
-            <p style={{ ...para, fontSize: "15px", marginBottom: 0, opacity: .8 }}>
-              The caf&eacute; and the film are entertainment and education. They are not
-              medical advice, and nothing in them should replace a conversation with a doctor. Every claim
-              the film makes is published with its source at{" "}
-              <a href="/evidence" style={link}>poshpork.com/evidence</a>.
-            </p>
-          </div>
-        </div>
-      </section>
-
     </main>
   );
 }
 
-/* ---------- one venue: address, photos, map ---------- */
-
-function VenueDetails({ v }: { v: Venue }) {
-  return (
-    <>
-      {v.name ? (
-        <p style={{ ...para, fontSize: "18px" }}>
-          <strong>{v.name}</strong><br />
-          {v.street}<br />
-          {v.town}, Mallorca
-        </p>
-      ) : (
-        <p style={{ ...para, fontSize: "18px", marginBottom: 0 }}>
-          {v.news}
-        </p>
-      )}
-
-      {/* Photos, so people recognise it when they arrive: one wide, then two side by side */}
-      {v.photos && (
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", margin: "24px 0 0" }}>
-          {v.photos.map((p, n) => (
-            <figure key={p.src} style={{ ...fig, gridColumn: n === 0 ? "1 / -1" : undefined }}>
-              <Image
-                src={p.src} alt={p.alt} width={p.w} height={p.h}
-                sizes={n === 0 ? "(max-width: 760px) 92vw, 720px" : "(max-width: 760px) 46vw, 354px"}
-                style={photo}
-              />
-              <figcaption style={cap}>{p.caption}</figcaption>
-            </figure>
-          ))}
-        </div>
-      )}
-
-      {v.mapAddress && (
-        <>
-          <div style={{ margin: "24px 0 16px" }}>
-            <VenueMap query={v.mapAddress} label={`Map showing ${v.name} in ${v.town}`} />
-          </div>
-          <p style={para}>
-            <a href={mapsUrl(v.mapAddress)} target="_blank" rel="noopener noreferrer" style={link}>
-              Open in maps
-            </a>
-          </p>
-        </>
-      )}
-    </>
-  );
-}
-
-const FOLD_CSS = `
-.xp-fold { max-width: 720px; margin-top: 28px; }
-.xp-fold summary { display: inline-flex; align-items: center; gap: 12px; list-style: none; cursor: pointer; font-family: Cinzel, serif; font-weight: bold; font-size: 15px; color: #d4af37; border: 1px solid rgba(212,175,55,.6); border-radius: 6px; padding: 14px 24px; }
-.xp-fold summary::-webkit-details-marker { display: none; }
-.xp-fold summary::after { content: "+"; font-size: 20px; line-height: 1; }
-.xp-fold[open] summary::after { content: "\\2212"; }
-.xp-fold[open] summary { margin-bottom: 22px; }
-.xp-fold summary:focus-visible { outline: 3px solid #d4af37; outline-offset: 3px; }
-`;
-
 /* ---------- styles ---------- */
 
-const POSTER_CSS = `
-.xp-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 370px); gap: clamp(28px, 4vw, 52px); align-items: start; }
-.xp-poster { display: block; border-radius: 8px; overflow: hidden; box-shadow: 0 18px 40px rgba(0,0,0,.55); transition: transform .2s ease; }
-.xp-poster:hover { transform: translateY(-4px); }
-.xp-poster:focus-visible { outline: 3px solid #d4af37; outline-offset: 3px; }
+const CSS = `
+.xp { background: #0f0f0f; color: #e8e2d5; min-height: 100vh; font-size: 16px; line-height: 1.6; }
+:where(.xp) p { margin: 0 0 12px; }
+.xp h1, .xp h2 { font-family: Cinzel, serif; color: #d4af37; line-height: 1.18; margin: 0 0 10px; }
+.xp h1 { font-size: clamp(27px, 3.6vw, 38px); }
+.xp h2 { font-size: clamp(21px, 2.4vw, 26px); }
+.xp-wrap p a { color: #d4af37; text-decoration: underline; }
+.xp-wrap { max-width: 900px; margin: 0 auto; }
+.xp-band { padding: clamp(32px, 4.5vw, 52px) 20px; }
+.xp-top { background: #1a1a1a; padding-top: clamp(20px, 3vw, 36px); border-bottom: 1px solid rgba(212,175,55,.25); }
+.xp-warm { background: #17120c; border-top: 1px solid rgba(212,175,55,.2); }
+.xp a:focus-visible { outline: 3px solid #d4af37; outline-offset: 3px; }
+
+.xp-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 370px); grid-template-rows: auto 1fr; column-gap: clamp(28px, 4vw, 52px); align-items: start; }
+.xp-poster { grid-column: 2; grid-row: 1 / span 2; display: block; border-radius: 8px; overflow: hidden; box-shadow: 0 18px 40px rgba(0,0,0,.55); }
+.xp-poster img, .xp-two img { width: 100%; height: auto; display: block; }
+.xp .xp-lead { font-size: 18px; line-height: 1.5; margin: 0; }
+.xp-guests { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 16px; }
+.xp-guests > div { background: #262421; border-radius: 8px; padding: 14px 16px; }
+.xp-guests p { margin: 0; line-height: 1.45; }
+.xp .xp-q { font-size: 18px; font-weight: 700; line-height: 1.3; color: #d4af37; margin-bottom: 6px; }
+
+.xp-happens { margin-top: 26px; padding-top: 22px; border-top: 1px solid rgba(212,175,55,.25); }
+.xp-happens ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.xp-happens li { line-height: 1.5; }
+.xp-happens strong { color: #d4af37; }
+
+.xp-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(22px, 4vw, 44px); align-items: start; }
+.xp-mid { align-items: center; }
+.xp-two img { border-radius: 8px; }
+.xp .xp-tag { font-size: 18px; line-height: 1.4; color: #d4af37; }
+
+.xp-buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.xp-outline { display: inline-block; line-height: 1.2; padding: 13px 20px; border-radius: 6px; text-decoration: none; font-family: Cinzel, serif; font-size: 15px; color: #d4af37; border: 1px solid rgba(212,175,55,.6); }
+.xp-small { border-top: 1px solid rgba(212,175,55,.2); padding-top: 24px; padding-bottom: 28px; }
+.xp-small p { font-size: 14px; line-height: 1.55; color: #b9b2a4; max-width: 78ch; margin: 0 0 8px; }
+
 @media (max-width: 700px) {
-  .xp-head { grid-template-columns: minmax(0, 1fr); }
-  .xp-poster { width: 78vw; max-width: 370px; margin: 0 auto; }
+  .xp-head, .xp-two { grid-template-columns: minmax(0, 1fr); }
+  .xp-poster { grid-column: 1; grid-row: auto; width: 78vw; max-width: 370px; margin: 24px auto 0; }
 }
-@media (prefers-reduced-motion: reduce) { .xp-poster, .xp-poster:hover { transition: none; transform: none; } }
 `;
-
-const wrap: React.CSSProperties = { maxWidth: "900px", margin: "0 auto" };
-const section: React.CSSProperties = { padding: "clamp(56px,7vw,88px) 20px" };
-
-const eyebrow: React.CSSProperties = {
-  fontFamily: "Cinzel, serif",
-  fontSize: "12px",
-  letterSpacing: ".28em",
-  textTransform: "uppercase",
-  color: "#d4af37",
-  opacity: .8,
-  margin: "0 0 16px",
-};
-
-const h2: React.CSSProperties = {
-  fontFamily: "Cinzel, serif",
-  fontSize: "clamp(24px,3.4vw,36px)",
-  color: "#d4af37",
-  lineHeight: 1.2,
-  margin: "0 0 22px",
-};
-
-const h3: React.CSSProperties = {
-  fontFamily: "Cinzel, serif",
-  fontSize: "22px",
-  color: "#d4af37",
-  lineHeight: 1.2,
-  margin: "0 0 12px",
-};
-
-const para: React.CSSProperties = {
-  fontSize: "16px",
-  lineHeight: 1.7,
-  margin: "0 0 16px",
-};
-
-const fig: React.CSSProperties = { margin: 0 };
-
-const photo: React.CSSProperties = {
-  width: "100%",
-  height: "auto",
-  display: "block",
-  border: "1px solid rgba(212,175,55,.3)",
-};
-
-const cap: React.CSSProperties = {
-  fontSize: "13px",
-  color: "#a8a29a",
-  marginTop: "6px",
-};
-
-const link: React.CSSProperties = {
-  color: "#d4af37",
-  textDecoration: "underline",
-};
-
-const goldButton: React.CSSProperties = {
-  display: "inline-block",
-  padding: "14px 24px",
-  borderRadius: "6px",
-  textDecoration: "none",
-  fontFamily: "Cinzel, serif",
-  fontSize: "15px",
-  fontWeight: "bold",
-  color: "#0f0f0f",
-  background: "linear-gradient(135deg,#a67c00,#d4af37 50%,#a67c00)",
-};
-
-const outlineButton: React.CSSProperties = {
-  display: "inline-block",
-  padding: "13px 22px",
-  borderRadius: "6px",
-  textDecoration: "none",
-  fontFamily: "Cinzel, serif",
-  fontSize: "15px",
-  color: "#d4af37",
-  border: "1px solid rgba(212,175,55,.6)",
-};
