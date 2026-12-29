@@ -50,14 +50,11 @@ const GAMES_URL = "/games.html";
 const QUIZ_URL = "/food-philosophy-quiz.html";
 const SUSPECT_URL = "/games.html#suspect";
 
-// The posters in the header, in order. Files live in /public/posters.
-const POSTER_WORDS =
-  "The Food Philosophy Caf\u00E9. Is processed food controlling your willpower? Let\u2019s take it back. A 90-minute tertulia.";
-const POSTERS = [
-  { src: "/posters/cafe-shopper.jpg", alt: `${POSTER_WORDS} A woman eyes the cartoon processed foods hiding among her fresh shopping.` },
-  { src: "/posters/cafe-temptation.jpg", alt: `${POSTER_WORDS} A man eating salad is tempted by a cartoon doughnut, burger, crisps and drink.` },
-  { src: "/posters/cafe-control-room.jpg", alt: `${POSTER_WORDS} Cartoon processed foods run a control room inside a woman\u2019s head.` },
-];
+// The poster in the header. The file lives in /public/posters.
+const POSTER = {
+  src: "/posters/can-colin-convince-you.jpg",
+  alt: "The Food Philosophy Caf\u00E9. Can Colin convince you food philosophy can get him to 100, disease-free? A 90-minute tertulia. Colin sits at a caf\u00E9 table with a cup of coffee, under a projector screen.",
+};
 
 export const metadata = {
   title: "The Food Philosophy Caf\u00E9 | Campos and Palma, Mallorca",
@@ -75,11 +72,8 @@ export default function ExperiencesPage() {
         padding: "clamp(20px,3vw,36px) 20px clamp(28px,4vw,44px)",
         borderBottom: "1px solid rgba(212,175,55,.25)",
       }}>
-        <div style={{
-          ...wrap,
-          display: "grid",
-          gap: "clamp(24px,3.5vw,36px)",
-        }}>
+        <style>{POSTER_CSS}</style>
+        <div className="xp-head" style={wrap}>
           <div>
             <p style={{ ...eyebrow, margin: "0 0 10px" }}>In person &middot; Campos and Palma, Mallorca</p>
             <h1 style={{
@@ -106,23 +100,18 @@ export default function ExperiencesPage() {
             </div>
           </div>
 
-          {/* The three posters: side by side on a computer, swipe across on a phone. Tap to enlarge. */}
-          <style>{POSTER_CSS}</style>
-          <div className="xp-posters">
-            {POSTERS.map((p) => (
-              <a key={p.src} href={p.src} target="_blank" rel="noopener noreferrer" className="xp-poster">
-                <Image
-                  src={p.src}
-                  alt={p.alt}
-                  width={1080}
-                  height={1920}
-                  priority
-                  sizes="(max-width: 700px) 62vw, 285px"
-                  style={{ width: "100%", height: "auto", display: "block" }}
-                />
-              </a>
-            ))}
-          </div>
+          {/* The poster: beside the text on a computer, under it on a phone. Tap to enlarge. */}
+          <a href={POSTER.src} target="_blank" rel="noopener noreferrer" className="xp-poster">
+            <Image
+              src={POSTER.src}
+              alt={POSTER.alt}
+              width={1080}
+              height={1920}
+              priority
+              sizes="(max-width: 700px) 78vw, 370px"
+              style={{ width: "100%", height: "auto", display: "block" }}
+            />
+          </a>
         </div>
       </header>
 
@@ -378,13 +367,13 @@ export default function ExperiencesPage() {
 /* ---------- styles ---------- */
 
 const POSTER_CSS = `
-.xp-posters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; min-width: 0; }
+.xp-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 370px); gap: clamp(28px, 4vw, 52px); align-items: center; }
 .xp-poster { display: block; border-radius: 8px; overflow: hidden; box-shadow: 0 18px 40px rgba(0,0,0,.55); transition: transform .2s ease; }
 .xp-poster:hover { transform: translateY(-4px); }
 .xp-poster:focus-visible { outline: 3px solid #d4af37; outline-offset: 3px; }
 @media (max-width: 700px) {
-  .xp-posters { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 4px 20px 16px; scroll-padding-left: 20px; }
-  .xp-poster { flex: 0 0 62vw; scroll-snap-align: start; }
+  .xp-head { grid-template-columns: minmax(0, 1fr); }
+  .xp-poster { width: 78vw; max-width: 370px; margin: 0 auto; }
 }
 @media (prefers-reduced-motion: reduce) { .xp-poster, .xp-poster:hover { transition: none; transform: none; } }
 `;
