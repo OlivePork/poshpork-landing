@@ -77,7 +77,9 @@ export default function LoginPage() {
     }
 
     // Full page load so the server sees the new session straight away.
-    window.location.href = "/watch";
+    // The café slides send the host here first, then back again.
+    const next = new URLSearchParams(window.location.search).get("next");
+    window.location.href = next === "/admin/cafe" ? next : "/watch";
   };
 
   const goldButton = (disabled: boolean): React.CSSProperties => ({

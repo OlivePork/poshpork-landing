@@ -23,7 +23,11 @@ export async function POST(req: Request) {
     .eq("product", "movie")
     .limit(1);
 
-  if (!purchases?.[0]) {
+  // The site owner can always open a room.
+  const owner = process.env.ADMIN_EMAIL?.toLowerCase();
+  const isOwner = !!owner && user.email?.toLowerCase() === owner;
+
+  if (!purchases?.[0] && !isOwner) {
     return NextResponse.json({ error: "No access found" }, { status: 403 });
   }
 

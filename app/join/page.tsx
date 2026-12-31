@@ -107,6 +107,13 @@ export default function JoinPage() {
       return;
     }
 
+    // Arriving from a QR code that carries the room (?c=ABC123).
+    const scanned = params.get("c");
+    if (scanned) {
+      lookUp(scanned);
+      return;
+    }
+
     const saved = window.localStorage.getItem(CODE_KEY);
     if (saved) {
       setCode(saved);
@@ -326,7 +333,9 @@ export default function JoinPage() {
     !!state?.table_mode && !!setBy && !!myName && setBy.toLowerCase() !== myName.toLowerCase();
 
   const eyebrow = (q: Question) =>
-    q.kind === "profile"
+    q.kind === "cafe"
+      ? q.verdict_group ? "Your own vote" : "The Food Philosophy Caf\u00e9"
+      : q.kind === "profile"
       ? "Which suspect are you?"
       : q.round
         ? `Round ${q.round}`

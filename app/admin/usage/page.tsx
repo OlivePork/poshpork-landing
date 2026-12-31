@@ -96,6 +96,9 @@ export default async function UsagePage() {
         <h1 style={{ fontFamily: "Cinzel, serif", fontSize: "clamp(28px,4vw,40px)", color: "#d4af37", margin: "0 0 40px" }}>
           The last seven days
         </h1>
+        <p style={{ margin: "-20px 0 40px" }}>
+          <a href="/admin/cafe" style={{ color: "#d4af37" }}>Open the café slides</a>
+        </p>
 
         {/* HEADLINE */}
         <div style={{ display: "grid", gap: "16px", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", marginBottom: "56px" }}>
