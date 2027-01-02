@@ -1,5 +1,8 @@
 'use client';
 
+// The trailer on YouTube (the part after youtu.be/).
+const TRAILER_YOUTUBE_ID = 'ZRaE1JGRusM';
+
 export default function Hero() {
   return (
     <section style={{
@@ -61,36 +64,32 @@ export default function Hero() {
           </p>
         </div>
 
-        {/* TRAILER — replace this whole block with the embed when it's cut */}
+        {/* TRAILER. To change it, swap the YouTube ID at the top of this file. */}
         <div style={{
+          position: 'relative',
           width: '100%',
           aspectRatio: '16 / 9',
           borderRadius: '10px',
           border: '1px solid rgba(212,175,55,.35)',
           background: '#000',
-          display: 'grid',
-          placeItems: 'center',
-          gap: '14px',
+          overflow: 'hidden',
           marginBottom: '40px'
         }}>
-          <p style={{
-            color: '#d4af37',
-            fontSize: '13px',
-            fontFamily: 'Cinzel, serif',
-            letterSpacing: '.28em',
-            margin: 0
-          }}>
-            TRAILER
-          </p>
-          <p style={{
-            color: '#777',
-            fontSize: 'clamp(20px, 3.5vw, 30px)',
-            fontFamily: 'Georgia, serif',
-            fontStyle: 'italic',
-            margin: 0
-          }}>
-            Coming soon
-          </p>
+          <iframe
+            src={`https://www.youtube-nocookie.com/embed/${TRAILER_YOUTUBE_ID}?rel=0&playsinline=1`}
+            title="Trailer: Which Food Is Killing You?"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+            loading="lazy"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              border: 0
+            }}
+          />
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', justifyContent: 'center' }}>
@@ -112,7 +111,7 @@ export default function Hero() {
 
         {/* CHANGED: access terms now match the wording used everywhere else. */}
         <p style={{ fontSize: '14px', lineHeight: 1.7, color: '#888', marginTop: '22px' }}>
-          A film in which you are the jury. 1 hour 26 minutes.<br />
+          A film in which you are the jury. 1 hour 23 minutes.<br />
           One payment. Permanent access. One purchase covers your household.
         </p>
 
